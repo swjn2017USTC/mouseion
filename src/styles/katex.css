@@ -1,0 +1,6 @@
+/*
+ * KaTeX stylesheet, imported by the surfaces that can render Markdown math (essay, technical,
+ * note and project-story layouts) rather than globally — the homepage and the listings do not
+ * need it, and it carries a shelf of @font-face rules.
+ */
+@import 'katex/dist/katex.min.css';

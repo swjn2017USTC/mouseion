@@ -98,7 +98,7 @@ if (format === 'rendercv' && rc) {
                 <>
                   <a class="anchor" id="contact"></a>
                   <div class="card mt-3 p-3">
-                    <h3 class="card-title font-weight-medium">Contact Information</h3>
+                    <h2 class="card-title font-weight-medium">Contact Information</h2>
                     <table class="table table-cv table-sm table-borderless">
                       {rc.name && (
                         <tr>
@@ -141,7 +141,7 @@ if (format === 'rendercv' && rc) {
                 <>
                   <a class="anchor" id="summary"></a>
                   <div class="card mt-3 p-3">
-                    <h3 class="card-title font-weight-medium">Professional Summary</h3>
+                    <h2 class="card-title font-weight-medium">Professional Summary</h2>
                     <p class="card-text font-weight-light">{rc.summary}</p>
                   </div>
                 </>
@@ -242,7 +242,7 @@ if (format === 'rendercv' && rc) {
                 <>
                   <a class="anchor" id="contact"></a>
                   <div class="card mt-3 p-3">
-                    <h3 class="card-title font-weight-medium">Contact Information</h3>
+                    <h2 class="card-title font-weight-medium">Contact Information</h2>
                     <table class="table table-cv table-sm table-borderless">
                       {jr.basics.name && (
                         <tr>
@@ -419,7 +419,7 @@ if (format === 'rendercv' && rc) {
     font-size: 0.8rem;
     color: var(--global-text-color-light);
     text-decoration: none;
-    transition: color 0.15s ease;
+    transition: color var(--motion-fast) var(--ease-standard);
     line-height: 1.3;
   }
 

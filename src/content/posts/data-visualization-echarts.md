@@ -3,7 +3,7 @@ title: Data Visualization with Apache ECharts
 date: 2025-04-20
 description: Heatmaps, treemaps, scatter plots, and stacked bars with ECharts — a powerful alternative to Chart.js.
 tags: [charts, visualization, echarts]
-categories: [demo]
+category: research
 toc: true
 relatedPosts: true
 echarts: true

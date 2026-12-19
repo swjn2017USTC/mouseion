@@ -1,3 +1,9 @@
+# Mouseion 发布说明
+
+本次改版采用 [双语示范站与中文编辑室](MOUSEION.md)。下方旧版 P07 的真实资料门槛已由带标记的完整示例首发替代。首发后在后台逐项替换。原有组件与资料保留，正式构建只采用 `src/press` 及 `press-public`。
+
+---
+
 # Implementation Plan — as-folio → Personal Intellectual Home
 
 Maps P01–P07 of `PERSONAL_SITE_SPEC_v1.md` onto the current repository.
@@ -56,12 +62,12 @@ Recorded in §1. `yarn`, `yarn lint:ci`, `yarn test`, `yarn test:types`, `yarn b
 `src/content.config.ts` is the only authoritative content schema. No phase may author or maintain a
 parallel JSON schema — explicitly **not** `src/schemas/post.json`.
 
-The upstream template ships `src/schemas/{post,project,people,teaching,book,announcement}.json` as
-editor-hint artifacts, but nothing in this repo consumes them: frontmatter carries no `$schema`
-key, there is no YAML language-server config, and a repo-wide search finds no other reference.
-They would drift on the first schema edit, so they are not part of the schema story: P01 deletes
-them unless a real consumer is demonstrated first (AGENTS.md: delete unused code outright).
-No planned work targets `src/schemas/`.
+The upstream template shipped `src/schemas/{post,project,people,teaching,book,announcement}.json`
+as editor-hint artifacts, but nothing in this repo consumed them: frontmatter carries no `$schema`
+key, there is no YAML language-server config, and a repo-wide search found no other reference.
+They would have drifted on the first schema edit, so they were not part of the schema story:
+P01 **deleted the whole `src/schemas/` directory** (see `docs/P01_ACCEPTANCE.md`). No work in any
+phase targets `src/schemas/`.
 
 ### D3 — Writing frontmatter: one category, explicit layout
 
@@ -137,7 +143,7 @@ Home   Writing   Research   Projects   Notes   About
 ### D6 — Shared technical article widget layer (P04)
 
 `src/components/writing/ArticleWidgets.astro` (or an equivalent name consistent with the codebase)
-centralizes the conditional article-only enhancements that today live inline in
+centralizes the conditional article-only enhancements that used to live inline in
 `src/layouts/Post.astro`: Mermaid, ECharts, Plotly, Vega/Vega-Lite, pseudocode, TikzJax, Leaflet,
 gallery/PhotoSwipe, plus the comparable existing widgets (Chart.js, Typograms, img-comparison,
 diff2html) and the code-copy / medium-zoom behaviour. All are frontmatter-controlled.
@@ -150,10 +156,14 @@ Essay.astro (from Post.astro) ─┐
 Distill.astro ──────────────────┘
 ```
 
-`Distill.astro` is **not** assumed to provide these widgets: today it only emits the three
+`Distill.astro` is **not** assumed to provide these widgets: before P04 it only emitted the three
 `distillpub` scripts (plus code-copy), so Distill posts would silently lose Mermaid/Plotly/etc.
-The widget-loading implementation must not be duplicated between layouts. This is a P04
-architecture requirement; extraction happens in P04, not pre-P01.
+The widget-loading implementation must not be duplicated between layouts.
+
+**Done in P04.** `ArticleWidgets.astro` takes the post plus `part="head" | "body"`; the essay
+layout and `Distill.astro` both render both parts, and the widget scripts scope themselves to the
+`.article-body` container that each layout marks. The three `distillpub` scripts remain in
+`Distill.astro` — they are the technical layout's own apparatus, not shared widgets.
 
 ### D7 — Keep upstream component names
 
@@ -173,7 +183,10 @@ P02 must choose explicitly:
   Latin subset only); or
 - **B.** use the system serif stack for V1 and defer any webfont.
 
-CJK remains system-font in V1 either way (spec §17). No font package is added pre-P01.
+**Decision taken in P02: B.** `--font-serif` ships the spec stack with no webfont — Latin falls back
+to the platform serif and Chinese to the system Songti faces. Switching to A later is one dependency
+plus one `@font-face` block. CJK remains system-font in V1 either way (spec §17).
+No font package was added.
 
 ### D9 — Multilingual/CJK fixtures are part of P01
 
@@ -205,7 +218,7 @@ as-folio (Astro 6, Tailwind v4, TS strict)
 │   ├── projects/                project pages — feeds /projects/*
 │   ├── people/                  lab members — /people/
 │   ├── teaching/                courses — /teaching/
-│   ├── announcements/           /news/ (also on homepage)
+│   ├── announcements/           homepage announcements section
 │   └── books/                   reading shelf — /books/
 ├── src/data/
 │   ├── papers.bib               BibTeX source for publications (parsed at build time)
@@ -229,7 +242,7 @@ as-folio (Astro 6, Tailwind v4, TS strict)
 │   ├── books.astro              reading shelf (Open Library covers)
 │   ├── cv.astro                 RenderCV/JSONResume renderer + PDF download  ← path stays (D5)
 │   ├── people/, teaching/       listings
-│   ├── news.astro               announcements list
+│   ├── news.astro               announcements list (removed in P01)
 │   ├── repositories.astro       github-readme-stats cards from repositories.yml
 │   ├── rss.xml.ts               RSS from posts
 │   ├── sitemap.xml.ts           custom sitemap with git-based lastmod
@@ -240,7 +253,6 @@ as-folio (Astro 6, Tailwind v4, TS strict)
 │                                blog/* (PostCard, PostMeta, RelatedPosts, SocialShare),
 │                                publications/* (BibSearch.tsx, BadgeSet*, scholar/inspire badges),
 │                                projects/ProjectCard, cv/*, search/SearchTrigger, about/ProfilePhoto
-├── src/schemas/                 upstream editor-hint JSON — no in-repo consumer; deleted in P01 (D2)
 ├── src/utils/                   bibtex.ts, authors.ts, posts.ts, cv.ts, date.ts, reading-time.ts,
 │                                external-posts.ts, base.ts (+ colocated *.test.ts)
 ├── src/styles/                  global.css (Tailwind + fonts + component styles), _colors.css, _typography.css
@@ -351,7 +363,7 @@ Target routes: `Home / Writing / Research / Projects / Notes / About`, plus stab
 | Work | Files |
 | --- | --- |
 | Warm-paper light / restrained dark / teal accent | `src/styles/_colors.css` (existing `--global-*` variables + `html[data-theme='dark']`) |
-| UI sans + long-form serif stacks, type scale | `src/styles/_typography.css`, `@theme` block; `global.css` `@font-face` subset. Serif is decision D8: either add `@fontsource/source-serif-4` (self-hosted, Latin subset) or ship the system serif stack for V1 — decide and record in CUSTOMIZE.md. CJK stays system-font. |
+| UI sans + long-form serif stacks, type scale | `src/styles/_typography.css` (`@theme` font stacks, `--text-*`, leading, tracking). Serif decision D8 = **B**: system serif stack for V1, no webfont (recorded in CUSTOMIZE.md §24). CJK stays system-font. |
 | Spacing / border / radius / article-width / motion tokens | `src/styles/global.css`, new `src/styles/_motion.css`, new `src/styles/_article.css` |
 | `prefers-reduced-motion` | new `src/styles/_motion.css` |
 | Accent override plumbing | `src/config/site.ts` (`theme.color`), consumed by `src/layouts/Base.astro` inline `--user-*` vars |
@@ -417,7 +429,7 @@ Target routes: `Home / Writing / Research / Projects / Notes / About`, plus stab
 | Deployment | `.env.example`, `astro.config.mjs`, `.github/workflows/deploy.yml`, `netlify.toml`/`vercel.json` |
 | Test coupling | `e2e/smoke.spec.ts` (persona title), `src/utils/*.test.ts` fixtures |
 | Template docs | `README.md`, `QUICKSTART.md`, `CUSTOMIZE.md`, `CHANGELOG.md`, `package.json` metadata |
-| Launch checklist | new `docs/LAUNCH_CHECKLIST.md` |
+| Launch checklist | new `docs/LAUNCH_CHECKLIST.md`; content/config inputs tracked in `docs/CONTENT_INPUT_CHECKLIST.md` and authoring templates in `docs/templates/` |
 
 ---
 

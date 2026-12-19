@@ -1,0 +1,436 @@
+---
+import 'katex/dist/katex.min.css';
+import '../../styles/_colors.css';
+import '../reader.css';
+
+import { pressLabels as labels, publishing } from '../../config/site';
+import { readingTime } from '../../utils/reading-time';
+import { renderArticle } from '../markdown';
+import { type Entry, type Kind, select, single } from '../model';
+import Portico from '../Portico.astro';
+import { base, catalog, pages, root, strip, url } from '../site';
+export function getStaticPaths() {
+  return pages().map((p) => ({
+    params: { route: p.route.slice(base.length + 1, -1) || undefined },
+    props: p,
+  }));
+}
+type Props = ReturnType<typeof pages>[number];
+const { lang, s, item: x, route } = Astro.props;
+const other = lang === 'zh' ? 'en' : 'zh',
+  l = labels[lang],
+  home = root(lang);
+const list = select(catalog.items, lang);
+const get = (k: string) => list.filter((a) => a.kind === k);
+const about = get('about')[0],
+  config = get('settings')[0],
+  brand = config?.title || 'Mouseion';
+const essays = get('writing');
+const lead = essays.find((a) => a.featured) || essays[0];
+const series = [...new Set(essays.map((a) => a.series).filter(Boolean))] as string[];
+const seriesItems = (name: string) =>
+  essays.filter((a) => a.series === name).sort((a, b) => (a.order || 0) - (b.order || 0));
+const seq = x?.series ? seriesItems(x.series) : [],
+  pos = seq.findIndex((a) => a.id === x?.id);
+const alt = x && catalog.items.find((a) => a.lang === other && a.id === x.id && a.kind === x.kind);
+const switchUrl = alt ? url(alt) : root(other) + (s ? s + '/' : '');
+const mainTitle = x?.title || (s ? l[s] : brand);
+const summary = x?.subtitle || config?.body || brand;
+const nav = (config?.nav || 'writing,research,projects,notes,reading,about').split(',') as Kind[];
+const links: Kind[] = ['publications', 'cv', 'research', 'projects', 'reading', 'about'];
+const { html, toc } = renderArticle(x?.body || '', base);
+const entries = get(s).sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
+const tags = (a: Entry) =>
+  [a.category, ...(a.tags || '').split(/[,，]/)].filter(Boolean) as string[];
+const cats = [...new Set(entries.flatMap(tags))];
+const related =
+  x && x.kind === 'writing'
+    ? essays.filter((a) => a.id !== x.id && tags(a).some((t) => tags(x).includes(t))).slice(0, 3)
+    : [];
+const sections = s
+  ? [{ kind: s, title: '', rows: entries }]
+  : [
+      { kind: 'writing', title: l.latest, rows: essays.filter((a) => a !== lead).slice(0, 4) },
+      ...(['research', 'projects', 'notes', 'reading'] as const).map((k) => ({
+        kind: k,
+        title: l[k],
+        rows: get(k).slice(0, 2),
+      })),
+    ];
+const demo = x
+  ? x.demo
+  : !s
+    ? list.some((a) => a.demo)
+    : entries.some((a) => a.demo) || (s === 'series' && essays.some((a) => a.demo));
+const search = list.filter((a) => a.kind !== 'settings');
+const time = (a: Entry) => readingTime(a.body) + l.minutes;
+const href = (k: string) => home + k + '/';
+const canonical = new URL(route, Astro.site);
+---
+
+<!doctype html>
+<html lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>
+      {[demo ? '[' + l.demo + ']' : '', mainTitle, s ? '· ' + brand : ''].join(' ').trim()}
+    </title>
+    <meta name="description" content={summary} /><link rel="canonical" href={canonical} />
+    {(!x || alt) && <link rel="alternate" hreflang={other} href={new URL(switchUrl, Astro.site)} />}
+    <meta property="og:title" content={(demo ? '[' + l.demo + '] ' : '') + mainTitle} /><meta
+      property="og:description"
+      content={summary}
+    />
+    <meta property="og:url" content={canonical} />{
+      x?.cover && <meta property="og:image" content={new URL(base + x.cover, Astro.site)} />
+    }
+    <link rel="alternate" type="application/rss+xml" href={base + '/rss.xml'} /><link
+      rel="icon"
+      href={base + '/mark.svg'}
+    />
+    <script is:inline>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('mouseion-theme') ||
+          (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+      } catch {}
+    </script>
+  </head><body id="top">
+    <header class="mast">
+      <div class="wrap rail">
+        <a class="wordmark" href={home}
+          ><img src={base + '/mark.svg'} width="29" height="32" alt="" />{brand}</a
+        >
+        <nav id="nav">
+          {
+            nav.map((k) => (
+              <a aria-current={s === k ? 'page' : undefined} href={href(k)}>
+                {l[k]}
+              </a>
+            ))
+          }
+        </nav>
+        <div class="tools">
+          {
+            publishing.bilingual && (
+              <a class="locale" href={switchUrl} title={l.lang}>
+                {lang === 'zh' ? 'EN' : '中'}
+              </a>
+            )
+          }
+          {
+            publishing.search && (
+              <button id="find" aria-label={l.search}>
+                <svg viewBox="0 0 24 24">
+                  <>
+                    <circle cx="10" cy="10" r="6.8" />
+                    <path d="m15 15 6 6" />
+                  </>
+                </svg>
+              </button>
+            )
+          }
+          <button id="theme" aria-label={l.theme}
+            ><svg viewBox="0 0 24 24"
+              ><circle cx="12" cy="12" r="9"></circle><path
+                fill="currentColor"
+                d="M12 3a9 9 0 1 1 0 18z"></path></svg
+            ></button
+          >
+          <button id="menu" aria-label={l.menu} aria-expanded="false"
+            ><svg viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"></path></svg></button
+          >
+        </div>
+      </div>{x && <div id="progress" />}
+    </header>
+    <main class:list={['wrap', { detail: x }]} data-pagefind-body>
+      {
+        !s && (
+          <>
+            <div class="intro">
+              <div>
+                <div class="eyebrow">
+                  {config?.subtitle || l.edition} &nbsp; / &nbsp; {l.edition}{' '}
+                  {demo && <span class="demo">{l.demo}</span>}
+                </div>
+                <>
+                  <h1>{about?.title || brand}</h1>
+                  <p>{about?.subtitle || config?.body}</p>
+                </>
+                <div class="shortcuts">
+                  {(['research', 'publications', 'projects', 'cv'] as const).map((k) => (
+                    <a href={href(k)}>
+                      {l[k]} <span>↗</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+              <Portico />
+            </div>
+            {lead && (
+              <div class="spread">
+                <section class="lead">
+                  <div class="eyebrow">
+                    {l.featured}{' '}
+                    <span class="meta">
+                      &emsp;{lead.category}&emsp; ·&emsp;{time(lead)}
+                    </span>
+                  </div>
+                  <h2>
+                    <a href={url(lead)}>{lead.title}</a>
+                  </h2>
+                  <p>{lead.subtitle}</p>
+                  <a class="action" href={url(lead)}>
+                    {l.read}&emsp;→
+                  </a>
+                </section>
+                {publishing.series && series.length > 0 && (
+                  <aside class="issues">
+                    <a class="eyebrow" href={href('series')}>
+                      {l.series}&emsp;↗
+                    </a>
+                    {series.slice(0, 3).map((n) => (
+                      <a class="issue" href={href('series') + '#' + encodeURIComponent(n)}>
+                        <b>{n}</b>
+                        <small>{String(seriesItems(n).length).padStart(2, '0')}</small>
+                      </a>
+                    ))}
+                  </aside>
+                )}
+              </div>
+            )}
+          </>
+        )
+      }
+      {
+        s && !x && (
+          <div class="heading">
+            <>
+              <small class="eyebrow">
+                {brand}&emsp;/&emsp;{l[s]}&emsp;{demo && <span class="demo">{l.demo}</span>}
+              </small>
+              <h1>{l[s]}</h1>
+            </>
+            <div class="shortcuts">
+              {s === 'writing' && <a href={href('series')}>{l.series} →</a>}
+              {['research', 'about', 'publications', 'cv'].includes(s) &&
+                links.filter((k) => k !== s).map((k) => <a href={href(k)}>{l[k]} ↗</a>)}
+            </div>
+          </div>
+        )
+      }
+      {
+        s === 'series' &&
+          series.map((n) => (
+            <section id={n} class="block">
+              <h2>{n}</h2>
+              {seriesItems(n).map((a) => (
+                <a class="row" href={url(a)}>
+                  <small>{a.order}</small>
+                  <b>{a.title}</b>
+                  <span>{time(a)}</span>
+                </a>
+              ))}
+            </section>
+          ))
+      }
+      {s === 'series' && !series.length && <p>{l.empty}</p>}
+      {
+        !x && s !== 'series' && (
+          <>
+            {!!s && cats.length > 0 && (
+              <div class="filters">
+                {['', ...cats].map((t) => (
+                  <button data-tag={t} aria-pressed={!t}>
+                    {t || l.all}
+                  </button>
+                ))}
+              </div>
+            )}
+            {sections.map(
+              ({ kind, title, rows }) =>
+                (s || rows.length > 0) && (
+                  <section class="block">
+                    {title && (
+                      <div class="line">
+                        <h2>{title}</h2>
+                        <a class="action" href={href(kind)}>
+                          {l.more} →
+                        </a>
+                      </div>
+                    )}
+                    {!rows.length && <p>{l.empty}</p>}
+                    {rows.map((a) => (
+                      <a class="row" href={url(a)} data-tags={JSON.stringify(tags(a))}>
+                        <small>
+                          {a.pinned && <em>{l.pinned} · </em>}
+                          {a.category || l[a.kind]}
+                        </small>
+                        <div>
+                          {a.cover && <img src={base + a.cover} alt="" loading="lazy" />}
+                          <b>{a.title}</b>{' '}
+                          {lang !== a.lang && <small>{labels[a.lang].original}</small>}
+                          {(!!s || a.kind !== 'writing') && (
+                            <p>{[a.author, a.subtitle].filter(Boolean).join(' · ')}</p>
+                          )}
+                        </div>
+                        <span>{a.date?.replaceAll('-', '.') || '↗'}</span>
+                      </a>
+                    ))}
+                  </section>
+                ),
+            )}
+          </>
+        )
+      }
+      {
+        x && (
+          <div class="paper" data-notes={publishing.academicNotes}>
+            <aside class="contents">
+              {toc.length > 0 && (
+                <>
+                  <b>{l.toc}</b>
+                  {toc.map((h) => (
+                    <a href={'#' + h.id} class={h.level}>
+                      {h.text}
+                    </a>
+                  ))}
+                </>
+              )}
+            </aside>
+            <>
+              <article lang={x.lang === 'zh' ? 'zh-CN' : 'en'}>
+                <div class="eyebrow">
+                  <a href={href(x.kind)}>{l[x.kind]}</a>&emsp;{x.technical && l.technical}{' '}
+                  {x.series && (
+                    <a href={href('series') + '#' + encodeURIComponent(x.series)}>
+                      /&emsp;{x.series} {x.order}
+                    </a>
+                  )}{' '}
+                  {x.demo && <span class="demo">{l.demo}</span>}
+                </div>
+                <>
+                  <h1>{x.title}</h1>
+                  <p class="deck">{x.subtitle}</p>
+                </>
+                <div class="byline">
+                  {[
+                    x.author || (x.kind === 'writing' ? about?.title : ''),
+                    x.date,
+                    x.kind === 'writing' ? time(x) : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  {alt ? (
+                    <a href={url(alt)}>{l.translation} ↗</a>
+                  ) : (
+                    <small>{labels[x.lang].original}</small>
+                  )}
+                </div>
+                {x.cover && <img class="cover" src={base + x.cover} alt={x.title} />}
+                {toc.length > 0 && (
+                  <details class="compact">
+                    <summary>{l.toc}</summary>
+                    {toc.map((h) => (
+                      <a href={'#' + h.id}>{h.text}</a>
+                    ))}
+                  </details>
+                )}
+                <div class="prose" set:html={html} />
+                {x.url && (
+                  <a class="action" href={x.url}>
+                    {l.visit} ↗
+                  </a>
+                )}
+                <div class="shortcuts">
+                  {tags(x).map((t) => (
+                    <a href={href(x.kind) + '?tag=' + encodeURIComponent(t)}>#{t}</a>
+                  ))}
+                </div>
+                {single(x.kind) && (
+                  <div class="shortcuts">
+                    {links
+                      .filter((k) => k !== s)
+                      .map((k) => (
+                        <a href={href(k)}>{l[k]} ↗</a>
+                      ))}
+                  </div>
+                )}
+                {seq.length > 1 && (
+                  <div class="line pager">
+                    {seq[pos - 1] && (
+                      <a href={url(seq[pos - 1])}>
+                        ← {l.prev} · {seq[pos - 1].title}
+                      </a>
+                    )}
+                    {seq[pos + 1] && (
+                      <a href={url(seq[pos + 1])}>
+                        {l.next} · {seq[pos + 1].title} →
+                      </a>
+                    )}
+                  </div>
+                )}
+                {!!related.length && (
+                  <section class="block">
+                    <h2>{l.related}</h2>
+                    {related.map((a) => (
+                      <a class="issue" href={url(a)}>
+                        {a.title} →
+                      </a>
+                    ))}
+                  </section>
+                )}
+              </article>
+              <aside class="margin" />
+            </>
+          </div>
+        )
+      }
+    </main>
+    <footer class="wrap">
+      <div class="line"><strong>{brand}</strong><a href="#top">{l.top} ↑</a></div><p>
+        {config?.body}
+      </p><div class="shortcuts">
+        {
+          [...new Set([...links, ...nav, 'series' as const])].map((k) => (
+            <a href={href(k)}>{l[k]}</a>
+          ))
+        }<a href={base + '/rss.xml'}>{l.feed}</a>
+      </div>
+    </footer>
+    <dialog id="search">
+      <form method="dialog">
+        <input type="search" aria-label={l.search} placeholder={l.searchHelp} /><button
+          >{l.close}</button
+        >
+      </form>
+      {
+        search.map((a) => (
+          <a
+            href={url(a)}
+            class="issue"
+            data-query={(
+              a.title +
+              ' ' +
+              a.tags +
+              ' ' +
+              a.subtitle +
+              ' ' +
+              strip(a.body)
+            ).toLowerCase()}
+          >
+            <small>{l[a.kind]}</small>
+            {a.title}
+          </a>
+        ))
+      }<p hidden>{l.empty}</p>
+    </dialog>
+    <dialog id="annotation">
+      <form method="dialog"><button>{l.close} ×</button></form><div></div>
+    </dialog>
+    {html.includes('class="mermaid"') && <script is:inline src={base + '/vendor/mermaid.min.js'} />}
+    <script>
+      import '../reader';
+    </script>
+  </body>
+</html>

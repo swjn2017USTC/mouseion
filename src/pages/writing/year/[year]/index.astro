@@ -1,0 +1,78 @@
+---
+import Pagination from '@components/Pagination.astro';
+import PostCard from '@components/writing/PostCard.astro';
+import { site } from '@config/site';
+import Page from '@layouts/Page.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const allPosts = await getCollection('posts', (p) => !p.data.hidden && !p.data.draft);
+  const perPage = site.writing.postsPerPage;
+  const years = [...new Set(allPosts.map((p) => p.data.date.getFullYear()))];
+
+  return years.map((year) => {
+    const yearPosts = allPosts
+      .filter((p) => p.data.date.getFullYear() === year)
+      .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+    const totalPages = Math.max(1, Math.ceil(yearPosts.length / perPage));
+    return {
+      params: { year: String(year) },
+      props: {
+        year,
+        posts: yearPosts.slice(0, perPage),
+        currentPage: 1,
+        totalPages,
+      },
+    };
+  });
+}
+
+const { year, posts, currentPage, totalPages } = Astro.props;
+const base = site.base;
+---
+
+<Page title={`${site.writing.name} — ${year}`} description={`${site.writing.name} from ${year}`}>
+  <div class="archive">
+    <header class="archive-header">
+      <h1 class="archive-title">{year}</h1>
+      <p class="archive-links">
+        <a href={`${base}/writing/`}>← {site.writing.name}</a>
+      </p>
+    </header>
+
+    <ul class="post-list">
+      {posts.map((post) => <PostCard post={post} />)}
+    </ul>
+
+    <Pagination
+      currentPage={currentPage}
+      totalPages={totalPages}
+      prevUrl={undefined}
+      nextUrl={totalPages > 1 ? `${base}/writing/year/${year}/page/2/` : undefined}
+      basePath={`${base}/writing/year/${year}/`}
+    />
+  </div>
+</Page>
+
+<style>
+  .archive-header {
+    margin-bottom: var(--space-lg);
+  }
+
+  .archive-title {
+    font-family: var(--font-mono);
+    font-size: var(--text-h2);
+    font-weight: var(--weight-body);
+    margin: 0;
+  }
+
+  .archive-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin: var(--space-2xs) 0 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    color: var(--global-text-color-light);
+  }
+</style>

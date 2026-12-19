@@ -3,7 +3,7 @@ title: Embedding Interactive Maps with Leaflet
 date: 2025-05-15
 description: OpenStreetMap-powered maps with markers, pop-ups, and polygons — all from a single frontmatter flag.
 tags: [maps, visualization, leaflet]
-categories: [demo]
+category: research
 toc: true
 relatedPosts: true
 map: true

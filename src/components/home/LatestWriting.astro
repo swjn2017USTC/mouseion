@@ -1,0 +1,28 @@
+---
+import SectionHeader from '@components/common/SectionHeader.astro';
+import PostCard from '@components/writing/PostCard.astro';
+import { site } from '@config/site';
+import { getCollection } from 'astro:content';
+
+/**
+ * Homepage "Latest writing" — the same row component as the Writing index, so the homepage and
+ * the archive can never drift apart.
+ */
+const posts = (await getCollection('posts'))
+  .filter((p) => !p.data.hidden && !p.data.draft && !p.data.redirect)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, site.home.limits.writing);
+---
+
+{
+  posts.length > 0 && (
+    <section class="latest-writing">
+      <SectionHeader title={site.home.sections.writing} viewAllHref="/writing/" />
+      <ul class="post-list">
+        {posts.map((post) => (
+          <PostCard post={post} />
+        ))}
+      </ul>
+    </section>
+  )
+}

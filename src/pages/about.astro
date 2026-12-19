@@ -1,0 +1,102 @@
+---
+import AboutLinks from '@components/about/AboutLinks.astro';
+import ProfilePhoto from '@components/about/ProfilePhoto.astro';
+import { site } from '@config/site';
+import Base from '@layouts/Base.astro';
+
+import AboutContent from '../data/about.mdx';
+
+/**
+ * About — narrative first.
+ *
+ * One column: name and position, a short portrait, the written introduction (edit
+ * `src/data/about.mdx`), then the academic and social links. No section grid, no timeline, no
+ * institutional boilerplate — the reader should know what kind of researcher this is by the end
+ * of the first paragraph (spec §13).
+ */
+const page = site.pages.about;
+---
+
+<Base title={page.title} description={page.description}>
+  <div class="about page-container">
+    <header class="about-header">
+      <p class="about-eyebrow">
+        <a href={`${site.base}/research/`}>{site.pages.research.title}</a>
+        {' · '}
+        <a href={`${site.base}/writing/`}>{site.writing.name}</a>
+      </p>
+      <h1 class="about-title">{site.author.name}</h1>
+      {site.author.subtitle && <p class="about-subtitle" set:html={site.author.subtitle} />}
+    </header>
+
+    <div class="about-body">
+      <ProfilePhoto align="right" />
+      <div class="about-prose prose">
+        <AboutContent />
+      </div>
+    </div>
+
+    <AboutLinks />
+  </div>
+</Base>
+
+<style>
+  .about {
+    padding-top: var(--space-xl);
+    padding-bottom: var(--space-2xl);
+  }
+
+  .about-header {
+    max-width: var(--article-width);
+    margin-bottom: var(--space-lg);
+  }
+
+  .about-eyebrow {
+    margin: 0 0 var(--space-xs);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .about-eyebrow a {
+    color: var(--global-theme-color);
+    transition: color var(--motion-fast) var(--ease-standard);
+  }
+
+  .about-eyebrow a:hover {
+    color: var(--global-hover-color);
+  }
+
+  .about-title {
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    font-weight: var(--weight-bold);
+    margin: 0 0 var(--space-2xs);
+  }
+
+  .about-subtitle {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    color: var(--global-text-color-light);
+  }
+
+  .about-body {
+    max-width: var(--article-width);
+  }
+
+  /* The portrait is deliberately secondary: it floats, it does not lead. */
+  .about-body :global(.profile .more-info) {
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    color: var(--global-text-color-light);
+  }
+
+  .about-prose {
+    font-family: var(--font-serif);
+    font-size: var(--article-font-size);
+    line-height: var(--article-line-height);
+  }
+</style>

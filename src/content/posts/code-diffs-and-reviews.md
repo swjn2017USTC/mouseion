@@ -3,7 +3,7 @@ title: Showing Code Changes with Diff2Html
 date: 2025-05-25
 description: Render beautiful side-by-side or unified code diffs in posts — ideal for tutorials, changelogs, and code reviews.
 tags: [code, formatting, diff]
-categories: [demo]
+category: research
 toc: true
 relatedPosts: true
 code_diff: true

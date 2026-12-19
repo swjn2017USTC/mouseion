@@ -6,12 +6,42 @@ interface Props {
   description?: string;
   image?: string;
   noindex?: boolean;
+  lang?: string;
+  /** Open Graph type; `article` adds published/modified/section metadata. */
+  type?: 'website' | 'article';
+  publishedTime?: Date;
+  modifiedTime?: Date;
+  section?: string;
+  /** Keep the page out of the search-engine and Pagefind indexes. */
+  blockIndexing?: boolean;
 }
 
-const { title, description, image, noindex } = Astro.props;
+const {
+  title,
+  description,
+  image,
+  noindex,
+  lang,
+  type,
+  publishedTime,
+  modifiedTime,
+  section,
+  blockIndexing,
+} = Astro.props;
 ---
 
-<Base title={title} description={description} image={image} noindex={noindex}>
+<Base
+  title={title}
+  description={description}
+  image={image}
+  noindex={noindex}
+  lang={lang}
+  type={type}
+  publishedTime={publishedTime}
+  modifiedTime={modifiedTime}
+  section={section}
+  blockIndexing={blockIndexing}
+>
   <slot name="head" slot="head" />
   <div class="page-container py-8">
     <slot />

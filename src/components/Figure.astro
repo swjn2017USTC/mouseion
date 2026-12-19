@@ -31,9 +31,12 @@ interface Props {
   zoomable?: boolean;
   /** Loading strategy */
   loading?: 'lazy' | 'eager';
-  /** Width attribute */
+  /**
+   * Intrinsic width/height. The defaults reserve a 16:9 box before the image loads; pass the
+   * real dimensions for images that are not 16:9 to avoid a layout shift.
+   */
   width?: string | number;
-  /** Height attribute */
+  /** Intrinsic height — see `width`. */
   height?: string | number;
   /** For image comparison slider (slot="first" or slot="second") */
   slot?: string;
@@ -48,8 +51,8 @@ const {
   caption,
   zoomable = true,
   loading = 'lazy',
-  width = '100%',
-  height = 'auto',
+  width = 1200,
+  height = 675,
   slot: slotName,
 } = Astro.props;
 
@@ -66,6 +69,7 @@ const imgClass = zoomable ? className : `${className} no-zoom`.trim();
     alt={alt}
     title={title}
     loading={loading}
+    decoding="async"
     width={width}
     height={height}
     onerror="this.style.opacity='0.3';this.style.border='2px dashed #ccc'"

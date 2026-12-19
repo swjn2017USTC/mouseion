@@ -4,158 +4,130 @@ import { site } from '@config/site';
 import Page from '@layouts/Page.astro';
 import { getCollection } from 'astro:content';
 
+/**
+ * Projects — grouped by the `category` frontmatter field, each group introduced by a hairline
+ * label rather than a coloured section header. Projects without a category render first, under
+ * no heading.
+ */
+const page = site.pages.projects;
+
 const projects = (await getCollection('projects')).sort(
   (a, b) => (a.data.importance ?? 999) - (b.data.importance ?? 999),
 );
 
-// Collect unique categories preserving first-appearance order
+const uncategorised = projects.filter((p) => !p.data.category);
 const categories: string[] = [];
-for (const p of projects) {
-  if (p.data.category && !categories.includes(p.data.category)) {
-    categories.push(p.data.category);
+for (const project of projects) {
+  if (project.data.category && !categories.includes(project.data.category)) {
+    categories.push(project.data.category);
   }
 }
-const hasCategories = categories.length > 0;
 ---
 
-<Page title="Projects" description={`Projects by ${site.author.name}`}>
-  <div class="post">
-    <header class="post-header">
-      <h1 class="post-title">projects</h1>
-      <p class="post-description">{site.pages.projects.description}</p>
+<Page title={page.title} description={page.description}>
+  <div class="projects-page">
+    <header class="projects-header">
+      <h1 class="projects-title">{page.title}</h1>
+      <p class="projects-description">{page.description}</p>
     </header>
 
-    <article>
-      <div class="projects">
-        {
-          projects.length === 0 ? (
-            <p style="color: var(--global-text-color-light);">No projects yet.</p>
-          ) : hasCategories ? (
-            categories.map((cat) => {
-              const catProjects = projects.filter((p) => p.data.category === cat);
-              return (
-                <>
-                  <a id={cat} href={`#${cat}`}>
-                    <h2 class="category">{cat}</h2>
-                  </a>
-                  <div class="projects-grid">
-                    {catProjects.map((project) => (
-                      <ProjectCard project={project} />
-                    ))}
-                  </div>
-                </>
-              );
-            })
-          ) : (
-            <div class="projects-grid">
-              {projects.map((project) => (
+    {projects.length === 0 && <p class="projects-empty">{page.emptyMessage}</p>}
+
+    {
+      uncategorised.length > 0 && (
+        <ul class="project-grid">
+          {uncategorised.map((project) => (
+            <ProjectCard project={project} />
+          ))}
+        </ul>
+      )
+    }
+
+    {
+      categories.map((category) => (
+        <section class="project-group">
+          <h2 class="group-label">{category}</h2>
+          <ul class="project-grid">
+            {projects
+              .filter((p) => p.data.category === category)
+              .map((project) => (
                 <ProjectCard project={project} />
               ))}
-            </div>
-          )
-        }
-      </div>
-    </article>
+          </ul>
+        </section>
+      ))
+    }
   </div>
 </Page>
 
-<script>
-  function initCards() {
-    // Make cards clickable while allowing inner links to work independently
-    document.querySelectorAll<HTMLElement>('.card[data-href]').forEach((card) => {
-      card.style.cursor = 'pointer';
-
-      card.addEventListener('click', (e) => {
-        // If user clicked an <a> inside, let the browser handle it
-        if ((e.target as HTMLElement).closest('a')) return;
-        const href = card.dataset.href;
-        if (!href) return;
-        if (card.dataset.external === 'true') {
-          window.open(href, '_blank', 'noopener,noreferrer');
-        } else {
-          window.location.href = href;
-        }
-      });
-
-      // Keyboard accessibility
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          card.click();
-        }
-      });
-    });
-  }
-
-  // Fetch GitHub star counts from the API
-  async function loadGithubStars() {
-    const spans = document.querySelectorAll<HTMLElement>('[data-github-stars]');
-    await Promise.all(
-      [...spans].map(async (span) => {
-        const repo = span.dataset.githubStars;
-        if (!repo) return;
-        try {
-          const res = await fetch(`https://api.github.com/repos/${repo}`, {
-            headers: { Accept: 'application/vnd.github.v3+json' },
-          });
-          if (!res.ok) return;
-          const data = (await res.json()) as { stargazers_count?: number };
-          if (typeof data.stargazers_count === 'number') {
-            span.textContent = data.stargazers_count.toLocaleString();
-          }
-        } catch {
-          // Silently ignore — stars are decorative
-        }
-      }),
-    );
-  }
-
-  document.addEventListener('astro:page-load', () => {
-    initCards();
-    loadGithubStars();
-  });
-</script>
-
 <style>
-  /* ── Page structure ─────────────────────────────────────────────────────── */
-  .post {
-    padding-top: 0;
+  .projects-page {
+    width: 100%;
+    max-width: var(--container-width);
+    margin-inline: auto;
+    padding: var(--space-xl) var(--space-md) var(--space-2xl);
   }
 
-  .post-description {
+  .projects-header {
+    margin-bottom: var(--space-xl);
+  }
+
+  .projects-title {
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    font-weight: var(--weight-bold);
+    margin: 0 0 var(--space-2xs);
+  }
+
+  .projects-description {
+    font-family: var(--font-serif);
+    font-size: var(--text-base);
     color: var(--global-text-color-light);
-    font-size: 1rem;
+    max-width: var(--article-width);
     margin: 0;
   }
 
-  /* ── Projects container ─────────────────────────────────────────────────── */
-  .projects a {
-    text-decoration: none;
-  }
-
-  /* Category headings — right-aligned with divider (matches al-folio) */
-  h2.category {
-    color: var(--global-divider-color);
-    border-bottom: 1px solid var(--global-divider-color);
-    padding-top: 0.5rem;
-    margin-top: 2rem;
-    margin-bottom: 1rem;
-    text-align: right;
+  .projects-empty {
     font-family: var(--font-sans);
-    font-size: 1.25rem;
-    font-weight: 600;
-    text-transform: lowercase;
+    color: var(--global-text-color-light);
   }
 
-  /* Remove underline from category anchor */
-  .projects a:has(h2.category) {
-    text-decoration: none;
+  .project-group {
+    margin-top: var(--space-2xl);
   }
 
-  /* ── Responsive grid ─────────────────────────────────────────────────────── */
-  .projects-grid {
-    display: flex;
-    flex-wrap: wrap;
-    margin: 0 -0.5rem;
+  .project-group:first-of-type {
+    margin-top: 0;
+  }
+
+  .group-label {
+    margin: 0 0 var(--space-md);
+    padding-bottom: var(--space-xs);
+    border-bottom: var(--border-width-hairline) solid var(--global-divider-color);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--global-text-color-light);
+  }
+
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-lg);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .project-grid + .project-group {
+    margin-top: var(--space-2xl);
+  }
+
+  @media (max-width: 768px) {
+    .project-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

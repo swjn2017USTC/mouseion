@@ -4,7 +4,7 @@ date: 2024-01-01
 lastmod: 2025-06-10
 description: A tour of post-level features — lastmod timestamp, hero image, reading progress, social share, pinning, draft workflow, and hidden posts.
 tags: [meta, formatting, features]
-categories: [tutorial]
+category: research
 toc: true
 image: /assets/img/11.jpg
 relatedPosts: true
@@ -44,7 +44,7 @@ image: /assets/img/11.jpg
 ```
 
 The path should be relative to `public/`. For Open Graph, recommended dimensions are
-1200 × 630 px. The template also auto-generates an OG image at `/og/blog/{slug}.png` if
+1200 × 630 px. The template also auto-generates an OG image at `/og/writing/{slug}.png` if
 `site.og.enabled` is `true` — the `image` field overrides that.
 
 ## Reading Progress Bar
@@ -175,7 +175,7 @@ title: Required — post title
 date: 2025-01-01           # required — publication date
 description: Optional      # used in meta tags and listings
 tags: [tag1, tag2]
-categories: [cat1]
+category: research
 math: false                # enable KaTeX rendering
 toc: true                  # show table of contents sidebar
 relatedPosts: false        # show related posts section

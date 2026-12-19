@@ -63,8 +63,9 @@ function urlEntry({ url, lastmod, changefreq, priority }: UrlEntry): string {
 }
 
 export async function GET(_ctx: APIContext): Promise<Response> {
-  const [posts, projects] = await Promise.all([
+  const [posts, notes, projects] = await Promise.all([
     getCollection('posts', (p) => !p.data.draft && !p.data.hidden),
+    getCollection('notes', (n) => !n.data.draft),
     getCollection('projects', (p) => !p.data.redirect),
   ]);
 
@@ -81,10 +82,16 @@ export async function GET(_ctx: APIContext): Promise<Response> {
       priority: 1.0,
     },
     {
-      url: loc('/blog/'),
-      lastmod: gitLastmod('src/pages/blog/index.astro'),
+      url: loc('/writing/'),
+      lastmod: gitLastmod('src/pages/writing/index.astro'),
       changefreq: 'weekly',
       priority: 0.9,
+    },
+    {
+      url: loc('/research/'),
+      lastmod: gitLastmod('src/pages/research/index.astro'),
+      changefreq: 'monthly',
+      priority: 0.8,
     },
     {
       url: loc('/publications/'),
@@ -99,32 +106,26 @@ export async function GET(_ctx: APIContext): Promise<Response> {
       priority: 0.8,
     },
     {
+      url: loc('/notes/'),
+      lastmod: gitLastmod('src/pages/notes/index.astro'),
+      changefreq: 'weekly',
+      priority: 0.7,
+    },
+    {
       url: loc('/cv/'),
       lastmod: gitLastmod('src/pages/cv.astro'),
       changefreq: 'monthly',
       priority: 0.7,
     },
     {
-      url: loc('/teaching/'),
-      lastmod: gitLastmod('src/pages/teaching/index.astro'),
+      url: loc('/about/'),
+      lastmod: gitLastmod('src/pages/about.astro'),
       changefreq: 'monthly',
       priority: 0.6,
     },
     {
-      url: loc('/people/'),
-      lastmod: gitLastmod('src/pages/people/index.astro'),
-      changefreq: 'monthly',
-      priority: 0.6,
-    },
-    {
-      url: loc('/books/'),
-      lastmod: gitLastmod('src/pages/books.astro'),
-      changefreq: 'monthly',
-      priority: 0.5,
-    },
-    {
-      url: loc('/repositories/'),
-      lastmod: gitLastmod('src/pages/repositories.astro'),
+      url: loc('/reading/'),
+      lastmod: gitLastmod('src/pages/reading.astro'),
       changefreq: 'monthly',
       priority: 0.5,
     },
@@ -133,7 +134,7 @@ export async function GET(_ctx: APIContext): Promise<Response> {
   const postUrls: UrlEntry[] = posts
     .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
     .map((p) => ({
-      url: loc(`/blog/${p.id}/`),
+      url: loc(`/writing/${p.id}/`),
       // Priority: explicit lastmod frontmatter → git commit date → publish date
       lastmod:
         p.data.lastmod?.toISOString().split('T')[0] ??
@@ -141,6 +142,18 @@ export async function GET(_ctx: APIContext): Promise<Response> {
         p.data.date.toISOString().split('T')[0],
       changefreq: 'monthly',
       priority: 0.7,
+    }));
+
+  const noteUrls: UrlEntry[] = notes
+    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+    .map((n) => ({
+      url: loc(`/notes/${n.id}/`),
+      lastmod:
+        n.data.lastmod?.toISOString().split('T')[0] ??
+        (n.filePath ? gitLastmod(n.filePath) : undefined) ??
+        n.data.date.toISOString().split('T')[0],
+      changefreq: 'monthly',
+      priority: 0.5,
     }));
 
   const projectUrls: UrlEntry[] = projects.map((p) => ({
@@ -151,7 +164,7 @@ export async function GET(_ctx: APIContext): Promise<Response> {
     priority: 0.7,
   }));
 
-  const allUrls = [...staticUrls, ...postUrls, ...projectUrls];
+  const allUrls = [...staticUrls, ...postUrls, ...noteUrls, ...projectUrls];
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

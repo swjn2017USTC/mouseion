@@ -1,0 +1,48 @@
+---
+const columns = Array.from({ length: 8 }, (_, i) => 25 + i * 32);
+---
+
+<svg
+  class="portico"
+  aria-hidden="true"
+  viewBox="0 0 290 158"
+  fill="none"
+  stroke="currentColor"
+  stroke-width=".85"
+>
+  <defs
+    ><pattern
+      id="ink"
+      width="3"
+      height="3"
+      patternUnits="userSpaceOnUse"
+      patternTransform="rotate(30)"><path d="M1 0v3" stroke-width=".68"></path></pattern
+    >
+    <g id="column"
+      ><path d="M-5 129l1-63h8l1 63zm-1 1h12v2H-6zm-2-68H8v-3H-8zM-5 62q0 4 5 4t5-4z"></path><path
+        d="M-2 68l-1 59M0 68v59M2 68l1 59"></path><path
+        d="M0 64v65h5L4 65z"
+        fill="url(#ink)"
+        stroke="none"></path></g
+    ></defs
+  >
+  <g opacity=".4" stroke-width=".6"
+    ><circle cx="137" cy="81" r="75"></circle><circle cx="137" cy="81" r="68"></circle><path
+      d="M137 0v156M5 135h277M14 37h264M22 20v130M252 20v130M103 14l68 134M171 14l-68 134"
+      stroke-dasharray="3 4"></path></g
+  >
+  <path
+    d="M9 45L137 8l128 37zM15 46h244v3H15zm3 4h238v8H18zM26 42l111-30 111 30zM41 40l96-25 96 25z"
+  ></path>
+  <path d="M30 132V60h213v72z" fill="url(#ink)" stroke="none" opacity=".55"></path>
+  <path d="M108 132V73h58v59m-53-1V78h48v53m-42 0V82h36v49m-18-49v49" fill="url(#ink)"></path>
+  {columns.map((x) => <use href="#column" x={x} />)}
+  {
+    Array.from({ length: 15 }, (_, i) => (
+      <rect x={22 + i * 16} y="51" width="6" height="6" fill="url(#ink)" />
+    ))
+  }
+  {[0, 1, 2, 3].map((i) => <rect x={17 - i * 5} y={132 + i * 4} width={240 + i * 10} height="3" />)}
+  <path d="M0 149h286M78 153h131M116 34l21-12 21 12-21-5z"></path><circle cx="137" cy="35" r="3"
+  ></circle>
+</svg>

@@ -1,0 +1,90 @@
+---
+import Pagination from '@components/Pagination.astro';
+import CategoryFilter from '@components/writing/CategoryFilter.astro';
+import PostCard from '@components/writing/PostCard.astro';
+import { site } from '@config/site';
+import { WRITING_CATEGORIES } from '@config/writing';
+import PageLayout from '@layouts/Page.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const allPosts = await getCollection('posts');
+  const perPage = site.writing.postsPerPage;
+  const allCategories = [
+    ...new Set<string>([...allPosts.map((p) => p.data.category), ...WRITING_CATEGORIES]),
+  ];
+
+  return allCategories.flatMap((category) => {
+    const catPosts = allPosts
+      .filter((p) => !p.data.hidden && !p.data.draft && p.data.category === category)
+      .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+    const totalPages = Math.ceil(catPosts.length / perPage);
+    return Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => {
+      const page = i + 2;
+      return {
+        params: { category, page: String(page) },
+        props: {
+          posts: catPosts.slice((page - 1) * perPage, page * perPage),
+          currentPage: page,
+          totalPages,
+        },
+      };
+    });
+  });
+}
+
+const { category } = Astro.params;
+const { posts, currentPage, totalPages } = Astro.props;
+const base = site.base;
+---
+
+<PageLayout
+  title={`${site.writing.name} — ${category} — ${currentPage}`}
+  description={`${site.writing.name} in the ${category} category, page ${currentPage}`}
+>
+  <div class="archive">
+    <header class="archive-header">
+      <h1 class="archive-title">{category}</h1>
+      <p class="archive-count">{currentPage} / {totalPages}</p>
+    </header>
+
+    <CategoryFilter active={category} />
+
+    <ul class="post-list">
+      {posts.map((post) => <PostCard post={post} />)}
+    </ul>
+
+    <Pagination
+      currentPage={currentPage}
+      totalPages={totalPages}
+      prevUrl={currentPage === 2
+        ? `${base}/writing/category/${category}/`
+        : `${base}/writing/category/${category}/page/${currentPage - 1}/`}
+      nextUrl={currentPage < totalPages
+        ? `${base}/writing/category/${category}/page/${currentPage + 1}/`
+        : undefined}
+      basePath={`${base}/writing/category/${category}/`}
+    />
+  </div>
+</PageLayout>
+
+<style>
+  .archive-header {
+    margin-bottom: var(--space-lg);
+  }
+
+  .archive-title {
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    font-weight: var(--weight-bold);
+    text-transform: capitalize;
+    margin: 0;
+  }
+
+  .archive-count {
+    margin: var(--space-2xs) 0 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    color: var(--global-text-color-light);
+  }
+</style>

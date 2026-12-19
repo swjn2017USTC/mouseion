@@ -15,6 +15,18 @@ interface Props {
   noindex?: boolean;
   /** Override the robots meta tag content string (e.g. 'noindex, nofollow'). */
   robots?: string;
+  /** BCP-47 language tag for this page; defaults to `site.lang`. */
+  lang?: string;
+  /** Open Graph type. Use `article` for anything with a published date. */
+  type?: 'website' | 'article';
+  /** Article publication date (`og:type=article`). */
+  publishedTime?: Date;
+  /** Article last-modified date (`og:type=article`). */
+  modifiedTime?: Date;
+  /** Article section, e.g. the Writing category. */
+  section?: string;
+  /** Exclude this page from search-engine indexing and from the Pagefind index. */
+  blockIndexing?: boolean;
   /** Whether this is the homepage — injects Person JSON-LD when true */
   isHome?: boolean;
 }
@@ -25,8 +37,18 @@ const {
   image = site.og.image || undefined,
   noindex = false,
   robots,
+  lang = site.lang,
+  type = 'website',
+  publishedTime,
+  modifiedTime,
+  section,
+  blockIndexing = false,
   isHome = false,
 } = Astro.props;
+
+// A page is kept out of both the search-engine index and the Pagefind index when it is declared
+// `noindex`/`robots` or when the caller asks for it (drafts, hidden posts).
+const noindexRequested = noindex || blockIndexing || (robots ?? '').toLowerCase().includes('noindex');
 
 const pageTitle = title === site.author.name ? title : `${title} | ${site.author.name}`;
 const canonicalURL = new URL(Astro.url.pathname, site.url);
@@ -68,15 +90,25 @@ const personJsonLd = isHome ? JSON.stringify({
 ---
 
 <!doctype html>
-<html lang={site.lang} data-theme="light">
+<html lang={lang} data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    {(robots || noindex) && <meta name="robots" content={robots ?? 'noindex, nofollow'} />}
+    {noindexRequested && <meta name="robots" content={robots ?? 'noindex, nofollow'} />}
 
     <link rel="canonical" href={canonicalURL} />
     <title>{pageTitle}</title>
+    {
+      site.socials.rss_icon && (
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title={site.writing.name}
+          href={new URL(`${site.base}/rss.xml`, site.url).toString()}
+        />
+      )
+    }
 
     <!-- Favicon -->
     <link rel="icon" href={`${site.base}/favicon.svg`} type="image/svg+xml" />
@@ -96,12 +128,24 @@ const personJsonLd = isHome ? JSON.stringify({
           <meta property="og:title" content={pageTitle} />
           <meta property="og:description" content={description} />
           <meta property="og:url" content={canonicalURL} />
-          <meta property="og:type" content="website" />
+          <meta property="og:type" content={type} />
+          <meta property="og:site_name" content={site.title} />
+          <meta property="og:locale" content={site.og.locale} />
+          {type === 'article' && publishedTime && (
+            <meta property="article:published_time" content={publishedTime.toISOString()} />
+          )}
+          {type === 'article' && modifiedTime && (
+            <meta property="article:modified_time" content={modifiedTime.toISOString()} />
+          )}
+          {type === 'article' && section && <meta property="article:section" content={section} />}
+          {type === 'article' && <meta property="article:author" content={site.author.name} />}
           {ogImage && <meta property="og:image" content={ogImage} />}
+          {ogImage && <meta property="og:image:alt" content={pageTitle} />}
           <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
           <meta name="twitter:title" content={pageTitle} />
           <meta name="twitter:description" content={description} />
           {ogImage && <meta name="twitter:image" content={ogImage} />}
+          {ogImage && <meta name="twitter:image:alt" content={pageTitle} />}
           {site.socials.x_username && <meta name="twitter:site" content={`@${site.socials.x_username}`} />}
         </>
       )
@@ -209,6 +253,7 @@ const personJsonLd = isHome ? JSON.stringify({
     style="padding-top: var(--navbar-height);"
     data-footer-position={site.footer.position}
     data-tooltips={site.features.tooltips ? 'true' : undefined}
+    {...noindexRequested ? { 'data-pagefind-ignore': 'all' } : {}}
   >
     <!-- Skip to main content (accessibility) -->
     <a
@@ -227,9 +272,6 @@ const personJsonLd = isHome ? JSON.stringify({
     <main id="main-content" class="flex-1" data-pagefind-body>
       <slot />
     </main>
-
-    <!-- Newsletter (shown in footer area if enabled) -->
-    {site.features.newsletter && <slot name="newsletter" />}
 
     {site.footer.position !== 'hidden' && <Footer />}
 

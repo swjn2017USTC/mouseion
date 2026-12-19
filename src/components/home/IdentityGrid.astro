@@ -1,0 +1,89 @@
+---
+import SectionHeader from '@components/common/SectionHeader.astro';
+import { site } from '@config/site';
+
+/**
+ * The three identities — Scientist / Builder / Reader & Writer.
+ *
+ * Equal-width cards on desktop, a vertical stack on mobile (no bento asymmetry): the
+ * identities are equal claims, and the mobile reading order is the same as the desktop order.
+ */
+const { identities } = site.home;
+---
+
+<section class="identities">
+  <SectionHeader title={site.home.sections.identities} />
+
+  <ul class="identity-grid">
+    {
+      identities.map((identity) => (
+        <li class="identity-card">
+          <h3 class="identity-label">{identity.label}</h3>
+          <ul class="identity-items">
+            {identity.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .identity-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-md);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .identity-card {
+    padding: var(--space-lg);
+    background: var(--global-card-bg-color);
+    border: var(--border-width-hairline) solid var(--global-divider-color);
+    border-radius: var(--radius-lg);
+    transition:
+      border-color var(--motion-card) var(--ease-standard),
+      transform var(--motion-card) var(--ease-standard);
+  }
+
+  .identity-card:hover {
+    border-color: var(--accent-soft);
+    transform: translateY(-2px);
+  }
+
+  .identity-label {
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    font-weight: var(--weight-bold);
+    margin: 0 0 var(--space-xs);
+  }
+
+  .identity-items {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    color: var(--global-text-color-light);
+  }
+
+  .identity-items li {
+    padding: 0.1rem 0;
+  }
+
+  @media (max-width: 768px) {
+    .identity-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .identity-card:hover {
+      transform: none;
+    }
+  }
+</style>

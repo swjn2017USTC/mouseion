@@ -1,4 +1,5 @@
 ---
+import { site } from '@config/site';
 import type { MarkdownHeading } from 'astro';
 
 interface Props {
@@ -21,7 +22,7 @@ if (tocHeadings.length === 0) return;
     class="mb-2 font-semibold tracking-wide uppercase"
     style="font-size: 0.7rem; color: var(--global-text-color-light);"
   >
-    Table of Contents
+    {site.writing.labels.tableOfContents}
   </p>
   <ul class="space-y-1" style="list-style: none; padding: 0; margin: 0;">
     {

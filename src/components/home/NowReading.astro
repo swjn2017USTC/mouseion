@@ -1,0 +1,119 @@
+---
+import SectionHeader from '@components/common/SectionHeader.astro';
+import { site } from '@config/site';
+import { getCollection } from 'astro:content';
+
+/**
+ * Now — what is on the desk: the current threads of thought (config) and the books currently
+ * being read (the `books` collection). Reading is deliberately a short list with a link to the
+ * shelf, never the full queue (spec §12).
+ */
+const { thinking, reading } = site.home.sections;
+const thinkingLines = site.home.thinking;
+
+const readingNow = (await getCollection('books'))
+  .filter((book) => book.data.status === 'reading')
+  .sort((a, b) => (a.data.importance ?? 999) - (b.data.importance ?? 999))
+  .slice(0, site.home.limits.reading);
+---
+
+<section class="now">
+  <SectionHeader title={site.home.sections.now} />
+
+  {
+    thinkingLines.length > 0 && (
+      <div class="now-block">
+        <h3 class="now-label">{thinking}</h3>
+        <ul class="now-thinking">
+          {thinkingLines.map((line) => (
+            <li>{line}</li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
+  {
+    readingNow.length > 0 && (
+      <div class="now-block">
+        <h3 class="now-label">{reading}</h3>
+        <ul class="now-reading">
+          {readingNow.map((book) => (
+            <li>
+              <span class="now-book-title">{book.data.title}</span>
+              <span class="now-book-author">{book.data.author}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="now-more">
+          <a href={`${site.base}/reading/`}>{site.pages.reading.linkLabel} →</a>
+        </p>
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .now-block + .now-block {
+    margin-top: var(--space-lg);
+  }
+
+  .now-label {
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--global-text-color-light);
+    margin: 0 0 var(--space-xs);
+  }
+
+  .now-thinking,
+  .now-reading {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .now-thinking li {
+    font-family: var(--font-serif);
+    font-size: var(--text-base);
+    line-height: var(--leading-ui);
+    max-width: var(--article-width);
+    margin-bottom: var(--space-2xs);
+  }
+
+  .now-reading li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    align-items: baseline;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    padding: 0.15rem 0;
+  }
+
+  .now-book-title {
+    color: var(--global-text-color);
+    font-style: italic;
+  }
+
+  .now-book-author {
+    color: var(--global-text-color-light);
+  }
+
+  .now-more {
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    margin: var(--space-sm) 0 0;
+  }
+
+  .now-more a {
+    color: var(--global-theme-color);
+    transition: color var(--motion-fast) var(--ease-standard);
+  }
+
+  .now-more a:hover {
+    color: var(--global-hover-color);
+  }
+</style>

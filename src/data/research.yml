@@ -1,0 +1,32 @@
+# Research stories — the narrative behind the selected publications.
+#
+# Each entry needs `title` and `summary`. Optional: `order` (lower first), `status`, and any of
+# `paper` (a BibTeX citation key from src/data/papers.bib), `code`, `project`, `website` (URLs).
+# The Research page renders these as cards above the selected publications.
+
+- title: Recovering structure from sparse measurements
+  summary: >-
+    Most biological measurements sample far less than we would like. This line of work asks how
+    much latent structure survives that sampling, and when a reconstruction is trustworthy.
+  status: current
+  order: 1
+  paper: einstein1905brownian
+  code: https://github.com/example/sparse-structure
+
+- title: Methods that other people can actually reuse
+  summary: >-
+    Research software is a form of writing. These projects package the analysis choices — and the
+    assumptions behind them — so that a result can be reproduced without reading the paper twice.
+  status: current
+  order: 2
+  paper: einstein1905photoelectric
+  project: /projects/as-folio
+
+- title: When a result is real
+  summary: >-
+    A thread on validation: which claims survive resampling, which survive a different instrument,
+    and which turn out to be artefacts of the pipeline that produced them.
+  status: past
+  order: 3
+  paper: einstein1916gr
+  website: https://example.com/validation-notes

@@ -1,0 +1,123 @@
+---
+import { site } from '@config/site';
+import type { CollectionEntry } from 'astro:content';
+
+/**
+ * Series navigation — "Series: <name> · 2 of 5" plus links to the neighbouring instalments.
+ *
+ * Siblings are all visible posts sharing the same `series.name`, ordered by `series.order`.
+ * Renders nothing when the post is not part of a series.
+ */
+interface Props {
+  post: CollectionEntry<'posts'>;
+  /** All posts (the layout already fetches them for related/previous-next navigation). */
+  allPosts: CollectionEntry<'posts'>[];
+}
+
+const { post, allPosts } = Astro.props;
+const series = post.data.series;
+
+const siblings = series
+  ? allPosts
+      .filter((p) => !p.data.hidden && !p.data.draft && p.data.series?.name === series.name)
+      .sort((a, b) => (a.data.series?.order ?? 0) - (b.data.series?.order ?? 0))
+  : [];
+
+const index = siblings.findIndex((p) => p.id === post.id);
+const older = index > 0 ? siblings[index - 1] : undefined;
+const newer = index >= 0 && index < siblings.length - 1 ? siblings[index + 1] : undefined;
+---
+
+{
+  series && siblings.length > 1 && (
+    <nav class="series-nav" aria-label={site.writing.labels.series}>
+      <p class="series-label">
+        {site.writing.labels.series}: <span class="series-name">{series.name}</span>
+        {index >= 0 && (
+          <span class="series-position">
+            {' '}
+            · {index + 1}/{siblings.length}
+          </span>
+        )}
+      </p>
+      <ul class="series-links">
+        <li>
+          {older ? (
+            <a href={`${site.base}/writing/${older.id}/`}>← {older.data.title}</a>
+          ) : (
+            <span class="series-empty">← {site.writing.labels.previous}</span>
+          )}
+        </li>
+        <li>
+          {newer ? (
+            <a href={`${site.base}/writing/${newer.id}/`}>{newer.data.title} →</a>
+          ) : (
+            <span class="series-empty">{site.writing.labels.next} →</span>
+          )}
+        </li>
+      </ul>
+    </nav>
+  )
+}
+
+<style>
+  .series-nav {
+    margin-top: var(--space-xl);
+    padding: var(--space-md) var(--space-lg);
+    background: var(--accent-soft);
+    border-radius: var(--radius-md);
+  }
+
+  .series-label {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--global-text-color-light);
+  }
+
+  .series-name {
+    color: var(--global-text-color);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .series-position {
+    font-weight: var(--weight-body);
+  }
+
+  .series-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-md);
+    list-style: none;
+    padding: 0;
+    margin: var(--space-xs) 0 0;
+    font-family: var(--font-serif);
+    font-size: var(--text-sm);
+  }
+
+  .series-links a {
+    color: var(--global-text-color);
+    transition: color var(--motion-fast) var(--ease-standard);
+  }
+
+  .series-links a:hover {
+    color: var(--global-theme-color);
+  }
+
+  .series-empty {
+    color: var(--global-text-color-light);
+    opacity: 0.6;
+  }
+
+  @media (max-width: 640px) {
+    .series-links {
+      flex-direction: column;
+      gap: var(--space-2xs);
+    }
+  }
+</style>

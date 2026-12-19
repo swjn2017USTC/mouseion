@@ -1,0 +1,56 @@
+/*
+ * as-folio motion tokens
+ *
+ * Motion is limited to Astro View Transitions and CSS transitions (spec §21): a page fade,
+ * restrained card hover, and at most a 2px hover translate. No scroll hijacking, no parallax,
+ * no staggered entrances, no looping background animation.
+ *
+ * Everything here is disabled under `prefers-reduced-motion: reduce`, which is a hard
+ * requirement, not a nicety.
+ */
+
+:root {
+  /* Durations (spec §21) */
+  --motion-page: 180ms; /* page fade: 150–220ms */
+  --motion-card: 150ms; /* card hover: 120–180ms */
+  --motion-fast: 120ms; /* color/opacity micro-interactions */
+  /* Easing — a single standard curve keeps the whole site consistent */
+  --ease-standard: cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+/* Hover displacement is capped at 2px (spec §21). No component translates on hover today;
+   any that does must use 2px or less and be listed here as a token consumer. */
+
+/* ─── View Transitions ───────────────────────────────────────────────────── */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-page);
+  animation-timing-function: var(--ease-standard);
+}
+
+/* ─── Reduced motion ─────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    /* Neutralise the tokens themselves so anything reading them also stops moving. */
+    --motion-page: 0.01ms;
+    --motion-card: 0.01ms;
+    --motion-fast: 0.01ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

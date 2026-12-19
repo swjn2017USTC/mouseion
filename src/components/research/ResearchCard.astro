@@ -1,0 +1,110 @@
+---
+import { site } from '@config/site';
+
+/**
+ * A research story: what the work is about, in two sentences, with links to the artefact that
+ * backs it. No metrics, no badges — the paper list below carries the evidence.
+ */
+export interface ResearchStoryLink {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  summary: string;
+  status?: string;
+  links: ResearchStoryLink[];
+}
+
+const { title, summary, status, links } = Astro.props;
+const { external } = site.labels;
+---
+
+<li class="research-card">
+  <h3 class="research-card-title">{title}</h3>
+  {status && <p class="research-card-status">{status}</p>}
+  <p class="research-card-summary">{summary}</p>
+  {
+    links.length > 0 && (
+      <p class="research-card-links">
+        {links.map((link) => (
+          <a
+            href={link.href}
+            target={link.href.startsWith('http') ? '_blank' : undefined}
+            rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+          >
+            {link.label}
+            {link.href.startsWith('http') && <span aria-hidden="true"> {external}</span>}
+          </a>
+        ))}
+      </p>
+    )
+  }
+</li>
+
+<style>
+  .research-card {
+    padding: var(--space-lg);
+    background: var(--global-card-bg-color);
+    border: var(--border-width-hairline) solid var(--global-divider-color);
+    border-radius: var(--radius-lg);
+    transition:
+      border-color var(--motion-card) var(--ease-standard),
+      transform var(--motion-card) var(--ease-standard);
+  }
+
+  .research-card:hover {
+    border-color: var(--accent-soft);
+    transform: translateY(-2px);
+  }
+
+  .research-card-title {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-tight);
+    margin: 0 0 var(--space-2xs);
+  }
+
+  .research-card-status {
+    margin: 0 0 var(--space-xs);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--global-text-color-light);
+  }
+
+  .research-card-summary {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: var(--text-base);
+    line-height: var(--leading-ui);
+    color: var(--global-text-color-light);
+  }
+
+  .research-card-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin: var(--space-md) 0 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+  }
+
+  .research-card-links a {
+    color: var(--global-theme-color);
+    transition: color var(--motion-fast) var(--ease-standard);
+  }
+
+  .research-card-links a:hover {
+    color: var(--global-hover-color);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .research-card:hover {
+      transform: none;
+    }
+  }
+</style>

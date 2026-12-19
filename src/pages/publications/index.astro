@@ -1,4 +1,6 @@
 ---
+import { join } from 'node:path';
+
 import BibSearch from '@components/publications/BibSearch.tsx';
 import { site } from '@config/site';
 import Page from '@layouts/Page.astro';
@@ -6,6 +8,7 @@ import type { CoauthorMap } from '@utils/authors';
 import { withBase } from '@utils/base';
 import { getAuthors, getTitle, getVenue, parseBibtex } from '@utils/bibtex';
 import yaml from 'js-yaml';
+import sharp from 'sharp';
 
 import citationsRaw from '../../data/citations.yml?raw';
 import coauthorsRaw from '../../data/coauthors.yml?raw';
@@ -30,6 +33,23 @@ const previewDir = withBase(site.publications.previewDir);
 const pdfDir = withBase(site.publications.pdfDir);
 const scholarUserId = site.socials.scholar_userid ?? '';
 const badges = site.publications.badges;
+
+// Intrinsic size of each preview image, so the list reserves space instead of shifting when the
+// thumbnails load (spec §25: explicit width/height, no CLS).
+const previewSizes: Record<string, { width: number; height: number }> = {};
+await Promise.all(
+  entries.map(async (entry) => {
+    const preview = entry.fields.preview;
+    if (!preview) return;
+    try {
+      const meta = await sharp(join('public', site.publications.previewDir, preview)).metadata();
+      if (meta.width && meta.height)
+        previewSizes[entry.key] = { width: meta.width, height: meta.height };
+    } catch {
+      // Missing file: leave the image without dimensions rather than failing the build.
+    }
+  }),
+);
 ---
 
 <Page title="Publications" description={`Publications by ${site.author.name}`}>
@@ -65,14 +85,18 @@ const badges = site.publications.badges;
       })
     }
   </Fragment>
-  <div class="post">
-    <header class="post-header">
-      <h1 class="post-title">publications</h1>
+  <div class="publications-page">
+    <header class="page-header">
+      <p class="page-eyebrow">
+        <a href={`${site.base}/research/`}>{site.pages.publications.researchLabel}</a>
+      </p>
+      <h1 class="page-title">{site.pages.publications.title}</h1>
+      <p class="page-description">{site.pages.publications.description}</p>
     </header>
 
     <article>
       <BibSearch
-        client:load
+        client:idle
         entries={entries}
         maxAuthorLimit={maxAuthorLimit}
         showThumbnails={showThumbnails}
@@ -82,6 +106,7 @@ const badges = site.publications.badges;
         labels={labels}
         detailBase={site.base}
         coauthors={coauthors}
+        previewSizes={previewSizes}
         citations={citations}
         scholarUserId={scholarUserId}
         badges={badges}
@@ -93,3 +118,45 @@ const badges = site.publications.badges;
 {showAltmetric && <script is:inline src="https://d1bxh8uas1mnw7.cloudfront.net/assets/embed.js" />}
 
 {showDimensions && <script is:inline async src="https://badge.dimensions.ai/badge.js" />}
+
+<style>
+  .publications-page {
+    width: 100%;
+    max-width: var(--container-width);
+    margin-inline: auto;
+    padding: var(--space-xl) var(--space-md) var(--space-2xl);
+  }
+
+  .page-header {
+    margin-bottom: var(--space-xl);
+  }
+
+  .page-eyebrow {
+    margin: 0 0 var(--space-xs);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .page-eyebrow a {
+    color: var(--global-theme-color);
+    transition: color var(--motion-fast) var(--ease-standard);
+  }
+
+  .page-title {
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    font-weight: var(--weight-bold);
+    margin: 0 0 var(--space-2xs);
+  }
+
+  .page-description {
+    margin: 0;
+    max-width: var(--article-width);
+    font-family: var(--font-serif);
+    font-size: var(--text-base);
+    color: var(--global-text-color-light);
+  }
+</style>

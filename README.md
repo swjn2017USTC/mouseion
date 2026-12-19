@@ -1,3 +1,17 @@
+# Mouseion · 个人学刊
+
+[双语网站](https://swjn2017ustc.github.io/mouseion/) · [中文操作手册](docs/MOUSEION.md) · [部署记录](https://github.com/swjn2017USTC/mouseion/actions/workflows/deploy.yml)
+
+基于 as-folio 的 Astro 个人主页与独立学刊。中文默认、英文可选。首次发布使用带演示标记的虚构身份和可替换样稿。公开内容由 GitHub Pages 托管，草稿与编辑室使用 Cloudflare Workers、D1 和 KV。
+
+## 开发
+
+使用 Node 24、Corepack 和 Yarn 4。执行 `yarn install --immutable`、`yarn build`、`yarn preview`，访问 `/mouseion/`。运行 `yarn studio:dev` 在本机 8787 端口演练编辑和发布。仅绑定回环地址，演练数据不会提交至 GitHub。
+
+当前网站入口位于 `src/press`。下面保留的上游模板说明仅供维护旧版组件参考。
+
+---
+
 # as-folio
 
 **A clean, responsive Astro template for academic portfolios.**
@@ -187,8 +201,9 @@ title: 'My First Post'
 date: 2024-01-01
 lastmod: 2024-06-15 # optional: last modified date
 description: 'Optional description for meta tags'
+category: research # life | research | history | philosophy | society — exactly one
 tags: [math, physics]
-categories: [science]
+layout: essay # essay (default) | distill
 math: true # enable KaTeX
 toc: true # table of contents sidebar
 draft: false # set true to exclude from listings

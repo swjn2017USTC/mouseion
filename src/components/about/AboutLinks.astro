@@ -1,0 +1,85 @@
+---
+import { site } from '@config/site';
+import { labeledProfileLinks } from '@utils/social-links';
+
+/**
+ * The About page's link list: CV, email, academic profiles, code, feed — plain labels rather
+ * than an icon strip, so a reader who is not looking for a logo can still find the CV.
+ */
+// The reading shelf is deliberately not a navbar item, so the About page is where a reader
+// discovers it — alongside the external profiles.
+const links = [
+  { label: site.pages.reading.linkLabel, href: `${site.base}/reading/`, external: false },
+  ...labeledProfileLinks(),
+];
+---
+
+{
+  links.length > 0 && (
+    <section class="about-links">
+      <h2 class="about-links-label">{site.pages.about.linksLabel}</h2>
+      <ul>
+        {links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              target={link.external ? '_blank' : undefined}
+              rel={link.external ? 'noopener noreferrer' : undefined}
+            >
+              {link.label}
+            </a>
+            {link.external && (
+              <span class="about-links-external" aria-hidden="true">
+                ↗
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .about-links {
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-lg);
+    border-top: var(--border-width-hairline) solid var(--global-divider-color);
+  }
+
+  .about-links-label {
+    margin: 0 0 var(--space-sm);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--global-text-color-light);
+  }
+
+  .about-links ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-lg);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+  }
+
+  .about-links a {
+    color: var(--global-theme-color);
+    transition: color var(--motion-fast) var(--ease-standard);
+  }
+
+  .about-links a:hover {
+    color: var(--global-hover-color);
+  }
+
+  .about-links-external {
+    margin-left: 0.25em;
+    font-size: 0.75em;
+    color: var(--global-text-color-light);
+  }
+</style>

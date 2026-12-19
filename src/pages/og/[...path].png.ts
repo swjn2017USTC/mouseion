@@ -3,8 +3,9 @@
  * and project at build time using Satori (SVG → rsvg → PNG).
  *
  * Generated URLs:
- *   /og/blog/<post-id>.png    (linked from Post.astro og:image)
- *   /og/project/<slug>.png   (linked from [slug].astro og:image)
+ *   /og/writing/<post-id>.png  (linked from the essay + technical layouts)
+ *   /og/note/<note-id>.png     (linked from the note page)
+ *   /og/project/<slug>.png     (linked from the project story)
  */
 
 import { readFileSync } from 'node:fs';
@@ -181,14 +182,23 @@ function ogCard(title: string, description: string | undefined, type: string) {
 
 export async function getStaticPaths(): Promise<GetStaticPathsResult> {
   const posts = await getCollection('posts', (p) => !p.data.hidden && !p.data.draft);
+  const notes = await getCollection('notes', (n) => !n.data.draft);
   const projects = await getCollection('projects');
 
   return [
     ...posts.map((post) => ({
-      params: { path: `blog/${post.id}` },
+      params: { path: `writing/${post.id}` },
       props: {
         title: post.data.title,
         description: post.data.description,
+        type: 'post',
+      },
+    })),
+    ...notes.map((note) => ({
+      params: { path: `note/${note.id}` },
+      props: {
+        title: note.data.title,
+        description: note.data.deck,
         type: 'post',
       },
     })),

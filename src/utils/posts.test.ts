@@ -11,7 +11,7 @@ function makePost(
   opts: {
     date?: Date;
     tags?: string[];
-    categories?: string[];
+    category?: string;
     hidden?: boolean;
     pinned?: boolean;
   } = {},
@@ -22,7 +22,7 @@ function makePost(
       title: id,
       date: opts.date ?? new Date('2024-01-01'),
       tags: opts.tags ?? [],
-      categories: opts.categories ?? [],
+      category: opts.category ?? 'research',
       hidden: opts.hidden ?? false,
       pinned: opts.pinned ?? false,
     },
@@ -69,10 +69,11 @@ describe('allTags', () => {
 describe('allCategories', () => {
   it('returns unique sorted categories', () => {
     const posts = [
-      makePost('a', { categories: ['cs', 'ai'] }),
-      makePost('b', { categories: ['ai'] }),
+      makePost('a', { category: 'society' }),
+      makePost('b', { category: 'life' }),
+      makePost('c', { category: 'society' }),
     ];
-    expect(allCategories(posts)).toEqual(['ai', 'cs']);
+    expect(allCategories(posts)).toEqual(['life', 'society']);
   });
 });
 

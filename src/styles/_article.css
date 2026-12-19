@@ -1,0 +1,280 @@
+/*
+ * as-folio article (long-form) layer
+ *
+ * The reading experience is the point of the site (spec §6): a narrow measure, a serif body,
+ * generous leading, and restrained headings. This file owns both the tokens and the body
+ * typography applied to `.article-body` — the content container marked by the essay and
+ * technical layouts.
+ *
+ * Chrome (header, footer, series, previous/next) lives in the components; print rules live in
+ * `_print.css`.
+ */
+
+:root {
+  /* Measure: ~35–45 CJK characters per line (spec §6.2) */
+  --article-width: 44rem;
+  /* Body type (spec §6.3) */
+  --article-font-size: 18px;
+  --article-line-height: 1.9;
+  --article-para-gap: 1.15em;
+  /* Long-form code stays monospace but steps down from the body size */
+  --article-code-size: 0.85em;
+  /* Space around block elements inside the body */
+  --article-block-gap: var(--space-lg);
+}
+
+@media (max-width: 768px) {
+  :root {
+    --article-font-size: 17px;
+    --article-line-height: 1.85;
+  }
+}
+
+/* ─── Article body ───────────────────────────────────────────────────────── */
+
+.article-body {
+  font-family: var(--font-serif);
+  font-size: var(--article-font-size);
+  line-height: var(--article-line-height);
+  color: var(--global-text-color);
+  /* The measure is enforced by the layout column; this keeps the prose itself honest even
+     when a layout hands it a wider box. */
+  max-width: var(--article-width);
+}
+
+.article-body p {
+  margin: 0 0 var(--article-para-gap);
+}
+
+/* ─── Headings ───────────────────────────────────────────────────────────── */
+
+.article-body h1,
+.article-body h2,
+.article-body h3,
+.article-body h4 {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  text-wrap: balance;
+  margin: var(--space-2xl) 0 var(--space-sm);
+}
+
+.article-body > :first-child {
+  margin-top: 0;
+}
+
+.article-body h1 {
+  font-size: var(--text-h1);
+  font-family: var(--font-serif);
+}
+
+.article-body h2 {
+  font-size: var(--text-h2);
+  padding-bottom: var(--space-2xs);
+  border-bottom: var(--border-width-hairline) solid var(--global-divider-color);
+}
+
+.article-body h3 {
+  font-size: var(--text-h3);
+}
+
+.article-body h4 {
+  font-size: var(--text-base);
+}
+
+/* ─── Lists, rules ───────────────────────────────────────────────────────── */
+
+.article-body ul,
+.article-body ol {
+  margin: 0 0 var(--article-para-gap);
+  padding-left: var(--space-lg);
+}
+
+.article-body li {
+  margin-bottom: var(--space-2xs);
+}
+
+.article-body hr {
+  border: none;
+  border-top: var(--border-width-hairline) solid var(--global-divider-color);
+  margin: var(--space-2xl) 0;
+}
+
+/* ─── Blockquotes ────────────────────────────────────────────────────────── */
+
+.article-body blockquote {
+  margin: var(--article-block-gap) 0;
+  padding: var(--space-xs) 0 var(--space-xs) var(--space-lg);
+  border-left: var(--border-width-accent) solid var(--accent-soft);
+  font-style: italic;
+  font-size: var(--text-lg);
+  color: var(--global-text-color-light);
+  background: none;
+}
+
+.article-body blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.article-body blockquote cite,
+.article-body blockquote footer {
+  display: block;
+  margin-top: var(--space-2xs);
+  font-size: var(--text-sm);
+  font-style: normal;
+  font-family: var(--font-sans);
+}
+
+/* ─── Figures ────────────────────────────────────────────────────────────── */
+
+.article-body figure {
+  margin: var(--article-block-gap) 0;
+}
+
+.article-body figcaption,
+.article-body .caption {
+  margin-top: var(--space-xs);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--global-text-color-light);
+}
+
+.article-body img {
+  border-radius: var(--radius-md);
+  height: auto;
+}
+
+/* ─── Code ───────────────────────────────────────────────────────────────── */
+
+.article-body code,
+.article-body pre {
+  font-family: var(--font-mono);
+  font-size: var(--article-code-size);
+}
+
+.article-body pre {
+  margin: var(--article-block-gap) 0;
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  border: var(--border-width-hairline) solid var(--global-divider-color);
+  overflow-x: auto;
+}
+
+/* ─── Tables ─────────────────────────────────────────────────────────────── */
+
+.article-body table {
+  width: 100%;
+  margin: var(--article-block-gap) 0;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+}
+
+.article-body table th,
+.article-body table td {
+  border: var(--border-width-hairline) solid var(--global-divider-color);
+  padding: var(--space-xs) var(--space-sm);
+  text-align: left;
+}
+
+.article-body table th {
+  background-color: var(--global-code-bg-color);
+  font-weight: var(--weight-medium);
+}
+
+/* Tables can exceed the text measure without breaking the column: they scroll. */
+.article-body table {
+  display: block;
+  overflow-x: auto;
+  white-space: normal;
+}
+
+/* ─── Footnotes ──────────────────────────────────────────────────────────── */
+/*
+ * GFM footnotes render as a reference link in the text plus a section at the end of the
+ * document. On mobile the section is the whole story: it is styled as a compact endnote list
+ * with generous tap targets, and every anchor offset accounts for the fixed navbar so the
+ * jump lands below the header.
+ */
+
+.article-body sup {
+  /* The ref and its superscript are scroll targets too: tapping ↩ returns to the sentence, and
+     it must land below the fixed navbar rather than under it. */
+  scroll-margin-top: calc(var(--navbar-height) + var(--space-lg));
+}
+
+.article-body sup a[data-footnote-ref] {
+  font-family: var(--font-sans);
+  font-size: 0.7em;
+  padding: 0 0.15em;
+  text-decoration: none;
+  scroll-margin-top: calc(var(--navbar-height) + var(--space-lg));
+}
+
+.article-body sup:target,
+.article-body sup:has(a:target) {
+  background: var(--accent-soft);
+  border-radius: var(--radius-sm);
+}
+
+.article-body .footnotes {
+  margin-top: var(--space-2xl);
+  padding-top: var(--space-md);
+  border-top: var(--border-width-hairline) solid var(--global-divider-color);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--global-text-color-light);
+}
+
+/* The pipeline emits `<h2 class="sr-only" id="footnote-label">Footnotes</h2>` — the label is
+   announced to screen readers (the refs point at it with aria-describedby) and deliberately not
+   printed, so the notes block is signalled visually by the rule and the smaller type below. */
+
+.article-body .footnotes ol {
+  padding-left: var(--space-lg);
+  margin: 0;
+}
+
+.article-body .footnotes li {
+  margin-bottom: var(--space-xs);
+  scroll-margin-top: calc(var(--navbar-height) + var(--space-lg));
+}
+
+.article-body .footnotes li:target {
+  background: var(--accent-soft);
+  border-radius: var(--radius-sm);
+}
+
+.article-body a[data-footnote-backref] {
+  font-family: var(--font-sans);
+  text-decoration: none;
+  margin-left: var(--space-2xs);
+}
+
+@media (max-width: 640px) {
+  .article-body .footnotes {
+    font-size: 0.9rem;
+  }
+
+  .article-body .footnotes li {
+    /* Roomier targets when tapping back and forth on a phone. */
+    padding: var(--space-2xs) 0;
+  }
+}
+
+/* ─── KaTeX display math ─────────────────────────────────────────────────── */
+
+.article-body .math-display,
+.article-body .katex-display {
+  overflow-x: auto;
+  padding: var(--space-xs) 0;
+}
+
+/* ─── Embedded media ─────────────────────────────────────────────────────── */
+
+.article-body iframe,
+.article-body video {
+  max-width: 100%;
+  border-radius: var(--radius-md);
+}

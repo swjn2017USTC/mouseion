@@ -1,0 +1,72 @@
+---
+title: On Keeping a Commonplace Book
+date: 2026-09-02
+deck: Why a plain notebook still beats a perfect system, and what it costs to admit that.
+category: life
+lang: en
+layout: essay
+tags: [notes, practice, writing, essays]
+toc: true
+featured: true
+comments: true
+relatedPosts: true
+---
+
+This fixture exercises the English long-form layout end to end: footnotes, blockquotes, a table,
+a code block, a figure, and headings long enough to wrap.[^fixture]
+
+[^fixture]: Fixtures exist to be rendered, not to be read — they are replaced with real essays in the content phase.
+
+## The plain notebook
+
+A commonplace book is not a productivity system. It is a place where sentences survive long enough
+to be re-read. That is the whole specification, and it is enough.
+
+### Why systems fail when they are designed for a person who never gets tired
+
+Most systems are designed for the person you intend to become rather than the person who is
+actually tired at eleven o'clock at night. A notebook tolerates that person.
+
+> The best note-taking system is the one that still works on a bad day.
+>
+> — a very old piece of advice
+
+## What this fixture checks
+
+The three things a long-form layout has to get right are the measure, the rhythm, and the way
+apparatus (footnotes, captions, code) sits inside the reading column.
+
+| Element | Expected behaviour |
+| --- | --- |
+| Paragraphs | serif body, 1.9 leading, `1.15em` between blocks |
+| Footnote refs | superscript, sans, small |
+| Code | monospace, one step down from body, scrolls horizontally |
+| Table | sans, small, hairline rules, scrolls rather than squeezing |
+
+```python
+def keep(notes: list[str]) -> str:
+    """A notebook is a filter, not an archive."""
+    return "\n\n".join(n for n in notes if n.strip())
+```
+
+import Figure from '@components/Figure.astro';
+
+<Figure
+  path="/assets/img/3.jpg"
+  alt="A plain notebook open on a desk"
+  caption="Figure 1. A plain notebook, plain rules — the caption uses the article's sans-serif, one step down from the body."
+/>
+
+## A heading long enough that it must wrap twice on a phone before it stops
+
+Long headings are the most common source of ugly vertical rhythm, because the space above a
+wrapped heading is computed from the wrong baseline.
+
+### And a third-level heading that is also long enough to matter in a 44rem measure
+
+The measure is fixed at 44rem so that neither Chinese nor English lines run past the comfortable
+reading width (spec §6.2).
+
+## Closing
+
+Fixture only: `layout: essay`, `featured: true`, `comments: true`, `deck`, and footnotes.

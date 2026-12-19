@@ -1,7 +1,10 @@
 ---
 import type { NavItem } from '@config/site';
 import { site } from '@config/site';
+import { getAuthors, getTitle, getYear, parseBibtex } from '@utils/bibtex';
 import { getCollection } from 'astro:content';
+
+import bibRaw from '../../data/papers.bib?raw';
 
 const base = site.base || '';
 
@@ -39,9 +42,21 @@ const posts = (await getCollection('posts'))
     (p): SearchItem => ({
       id: `post-${p.id}`,
       title: p.data.title,
-      section: 'Blog Posts',
-      href: `${base}/blog/${p.id}/`,
-      keywords: [...(p.data.tags ?? []), ...(p.data.categories ?? [])].join(' '),
+      section: 'Writing',
+      href: `${base}/writing/${p.id}/`,
+      keywords: [...(p.data.tags ?? []), p.data.category].join(' '),
+    }),
+  );
+
+const notes = (await getCollection('notes'))
+  .filter((n) => !n.data.draft)
+  .map(
+    (n): SearchItem => ({
+      id: `note-${n.id}`,
+      title: n.data.title,
+      section: 'Notes',
+      href: `${base}/notes/${n.id}/`,
+      keywords: (n.data.tags ?? []).join(' '),
     }),
   );
 
@@ -55,17 +70,22 @@ const projects = (await getCollection('projects')).map(
   }),
 );
 
-const teaching = (await getCollection('teaching')).map(
-  (t): SearchItem => ({
-    id: `teaching-${t.id}`,
-    title: t.data.title,
-    section: 'Teaching',
-    href: `${base}/teaching/`,
-    keywords: t.data.term ?? '',
+// Publications are part of the searchable index too (spec §26): the full text lives in the
+// Pagefind index, and the local index carries titles/authors/venues so paper titles are findable
+// even when Pagefind's CJK tokenization cannot match a short query.
+const publications = parseBibtex(bibRaw).map(
+  (entry): SearchItem => ({
+    id: `publication-${entry.key}`,
+    title: getTitle(entry),
+    section: 'Publications',
+    href: `${base}/publications/${entry.key}/`,
+    keywords: [getAuthors(entry), entry.fields.venue ?? '', String(getYear(entry))]
+      .filter(Boolean)
+      .join(' '),
   }),
 );
 
-const allItems: SearchItem[] = [...posts, ...projects, ...teaching];
+const allItems: SearchItem[] = [...posts, ...notes, ...projects, ...publications];
 ---
 
 <!-- ninja-keys web component -->
@@ -78,8 +98,11 @@ const allItems: SearchItem[] = [...posts, ...projects, ...teaching];
   data-pagefind-base={base}></ninja-keys>
 
 <script>
-  import 'ninja-keys';
-
+  /*
+   * The palette is loaded on demand: `ninja-keys` (~17 KB) is imported the first time the
+   * reader opens search, not with the page. Pagefind's index is still fetched only on the
+   * first query, so a page that never searches costs zero search JS.
+   */
   type RawItem = { id: string; title: string; section: string; href: string; keywords?: string };
 
   function buildAction(item: RawItem) {
@@ -93,13 +116,44 @@ const allItems: SearchItem[] = [...posts, ...projects, ...teaching];
     };
   }
 
-  async function initSearch() {
-    await customElements.whenDefined('ninja-keys');
+  type NinjaKeys = HTMLElement & { data: unknown[]; open: () => void; close: () => void };
 
-    const nk = document.querySelector('#ninja-search') as any;
-    if (!nk) return;
+  let palette: Promise<NinjaKeys | null> | null = null;
 
-    const el = nk as HTMLElement;
+  /** Import ninja-keys on first use, then wire the palette up. */
+  function loadPalette(): Promise<NinjaKeys | null> {
+    palette ??= (async () => {
+      await import('ninja-keys');
+      await customElements.whenDefined('ninja-keys');
+      const nk = document.querySelector('#ninja-search') as NinjaKeys | null;
+      if (nk) wirePalette(nk);
+      return nk;
+    })();
+    return palette;
+  }
+
+  async function openSearch() {
+    const nk = await loadPalette();
+    nk?.open();
+  }
+
+  // Wire the keyboard shortcut and the navbar button immediately: both are cheap listeners and
+  // the palette element itself is inert until its custom element is defined.
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      void openSearch();
+    }
+  });
+  document.querySelectorAll('#search-toggle').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      void openSearch();
+    });
+  });
+
+  function wirePalette(nk: NinjaKeys) {
+    const el = nk as HTMLElement & { dataset: DOMStringMap };
     const navItems: RawItem[] = JSON.parse(el.dataset.navItems ?? '[]');
     const contentItems: RawItem[] = JSON.parse(el.dataset.contentItems ?? '[]');
     const pagefindBase = el.dataset.pagefindBase ?? '';
@@ -109,22 +163,6 @@ const allItems: SearchItem[] = [...posts, ...projects, ...teaching];
     const defaultData = [...navData, ...contentData];
 
     nk.data = navData; // show nav items while idle
-
-    // Open on search button click
-    document.querySelectorAll('#search-toggle').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        nk.open();
-      });
-    });
-
-    // ⌘K / Ctrl+K
-    document.addEventListener('keydown', (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        nk.open();
-      }
-    });
 
     // Pagefind — lazy-loaded on first search query
     let pagefind: any = null;
@@ -139,8 +177,8 @@ const allItems: SearchItem[] = [...posts, ...projects, ...teaching];
       return pagefind;
     }
 
-    nk.addEventListener('change', async (e: CustomEvent) => {
-      const query = (e.detail?.search ?? '').trim().toLowerCase();
+    nk.addEventListener('change', (async (e: Event) => {
+      const query = ((e as CustomEvent).detail?.search ?? '').trim().toLowerCase();
 
       if (!query) {
         nk.data = navData;
@@ -174,7 +212,7 @@ const allItems: SearchItem[] = [...posts, ...projects, ...teaching];
         return haystack.includes(query);
       });
       nk.data = filtered.length > 0 ? filtered : navData;
-    });
+    }) as EventListener);
   }
 
   // Sync .dark class with document theme so ninja-keys uses its built-in dark styles
@@ -190,10 +228,11 @@ const allItems: SearchItem[] = [...posts, ...projects, ...teaching];
   });
 
   syncNinjaTheme();
-  initSearch();
+  // After a View Transition the palette element is replaced: drop the cached handle so the next
+  // open re-wires the new element (and re-imports nothing).
   document.addEventListener('astro:after-swap', () => {
     syncNinjaTheme();
-    initSearch();
+    palette = null;
   });
 </script>
 

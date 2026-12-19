@@ -27,7 +27,17 @@ const sharedRules = {
 
 export default tseslint.config(
   {
-    ignores: ['node_modules/**', 'dist/**', '.astro/**', 'scripts/**', 'public/assets/js/**'],
+    ignores: [
+      'node_modules/**',
+      'dist/**',
+      '.astro/**',
+      'scripts/**',
+      'public/assets/js/**',
+      'press-public/vendor/**',
+      'studio/out/**',
+      '.wrangler/**',
+      'studio/*.mjs',
+    ],
   },
 
   eslint.configs.recommended,
@@ -122,6 +132,7 @@ export default tseslint.config(
     files: [
       'src/layouts/Base.astro',
       'src/layouts/Post.astro',
+      'src/components/writing/ArticleWidgets.astro',
       'src/pages/cv.astro',
       'src/components/Giscus.astro',
     ],

@@ -1,0 +1,115 @@
+---
+import Pagination from '@components/Pagination.astro';
+import CategoryFilter from '@components/writing/CategoryFilter.astro';
+import PostCard from '@components/writing/PostCard.astro';
+import { site } from '@config/site';
+import PageLayout from '@layouts/Page.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const allPosts = (await getCollection('posts'))
+    .filter((p) => !p.data.hidden && !p.data.draft)
+    .sort((a, b) => {
+      if (a.data.pinned !== b.data.pinned) return a.data.pinned ? -1 : 1;
+      return b.data.date.getTime() - a.data.date.getTime();
+    });
+
+  const perPage = site.writing.postsPerPage;
+  const totalPages = Math.ceil(allPosts.length / perPage);
+
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => {
+    const page = i + 2;
+    return {
+      params: { page: String(page) },
+      props: {
+        posts: allPosts.slice((page - 1) * perPage, page * perPage),
+        currentPage: page,
+        totalPages,
+      },
+    };
+  });
+}
+
+const { posts, currentPage, totalPages } = Astro.props;
+const base = site.base;
+
+const postsByYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const year = post.data.date.getFullYear();
+  if (!postsByYear.has(year)) postsByYear.set(year, []);
+  postsByYear.get(year)!.push(post);
+}
+const years = [...postsByYear.keys()].sort((a, b) => b - a);
+---
+
+<PageLayout title={`${site.writing.name} — ${currentPage}`} description={site.writing.description}>
+  <div class="writing-index">
+    <header class="index-header">
+      <h1 class="index-title">{site.writing.name}</h1>
+      <p class="index-description">{site.writing.description}</p>
+    </header>
+
+    <CategoryFilter />
+
+    {
+      years.map((year) => (
+        <>
+          <h2 class="year-heading">
+            <a href={`${base}/writing/year/${year}/`}>{year}</a>
+          </h2>
+          <ul class="post-list">
+            {postsByYear.get(year)!.map((post) => (
+              <PostCard post={post} />
+            ))}
+          </ul>
+        </>
+      ))
+    }
+
+    <Pagination
+      currentPage={currentPage}
+      totalPages={totalPages}
+      prevUrl={currentPage === 2 ? `${base}/writing/` : `${base}/writing/page/${currentPage - 1}/`}
+      nextUrl={currentPage < totalPages ? `${base}/writing/page/${currentPage + 1}/` : undefined}
+      basePath={`${base}/writing/`}
+    />
+  </div>
+</PageLayout>
+
+<style>
+  .index-header {
+    margin-bottom: var(--space-lg);
+  }
+
+  .index-title {
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    font-weight: var(--weight-bold);
+    margin: 0 0 var(--space-2xs);
+  }
+
+  .index-description {
+    font-family: var(--font-serif);
+    font-size: var(--text-base);
+    color: var(--global-text-color-light);
+    max-width: var(--article-width);
+    margin: 0;
+  }
+
+  .year-heading {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-body);
+    color: var(--global-text-color-light);
+    margin: var(--space-xl) 0 var(--space-xs);
+  }
+
+  .year-heading a {
+    color: inherit;
+    transition: color var(--motion-fast) var(--ease-standard);
+  }
+
+  .year-heading a:hover {
+    color: var(--global-theme-color);
+  }
+</style>

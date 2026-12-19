@@ -57,5 +57,5 @@ export function allTags(posts: Post[]): string[] {
  * Get all unique categories across posts, sorted alphabetically.
  */
 export function allCategories(posts: Post[]): string[] {
-  return [...new Set(posts.flatMap((p) => p.data.categories))].sort();
+  return [...new Set(posts.map((p) => p.data.category))].sort();
 }

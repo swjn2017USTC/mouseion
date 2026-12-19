@@ -1,0 +1,213 @@
+---
+import PublicationRow from '@components/research/PublicationRow.astro';
+import ResearchCard from '@components/research/ResearchCard.astro';
+import { site } from '@config/site';
+import Page from '@layouts/Page.astro';
+import { getBoolField, getYear, parseBibtex } from '@utils/bibtex';
+import { parseResearchStories } from '@utils/research';
+import { labeledProfileLinks } from '@utils/social-links';
+
+import bibRaw from '../../data/papers.bib?raw';
+import researchRaw from '../../data/research.yml?raw';
+
+/**
+ * Research — narrative first, then the artefacts.
+ *
+ *   1. research identity: what the work is about, in prose
+ *   2. selected research stories (data/research.yml) with links to papers, code, projects
+ *   3. selected publications (papers.bib, `selected = {true}`)
+ *   4. the way out: the full publication list and the CV
+ *
+ * The full publication system stays at its stable `/publications/` route.
+ */
+
+const page = site.pages.research;
+const { paper, code, project, website } = site.labels;
+
+const entries = parseBibtex(bibRaw);
+const stories = parseResearchStories(researchRaw);
+
+const selected = entries
+  .filter((entry) => getBoolField(entry, 'selected'))
+  .sort((a, b) => getYear(b) - getYear(a));
+
+const cvHref = site.socials.cv_pdf
+  ? labeledProfileLinks().find((link) => link.label === 'CV')?.href
+  : undefined;
+
+/** Resolve a story's `paper` field (a BibTeX key) into a link to the publication page. */
+function linksFor(story: (typeof stories)[number]) {
+  const kinds = { paper, code, project, website } as const;
+  const out: Array<{ label: string; href: string }> = [];
+
+  for (const [kind, label] of Object.entries(kinds)) {
+    const value = story.links[kind as keyof typeof kinds];
+    if (!value) continue;
+
+    if (kind === 'paper') {
+      if (!entries.some((entry) => entry.key === value)) {
+        console.warn(`[research] "${story.title}" references unknown BibTeX key: ${value}`);
+        continue;
+      }
+      out.push({ label, href: `${site.base}/publications/${value}/` });
+    } else if (value.startsWith('/')) {
+      out.push({ label, href: `${site.base}${value}` });
+    } else {
+      out.push({ label, href: value });
+    }
+  }
+
+  return out;
+}
+---
+
+<Page title={page.title} description={page.description}>
+  <div class="research">
+    <header class="research-header">
+      <h1 class="research-title">{page.title}</h1>
+      <div class="research-intro">
+        {page.intro.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </header>
+
+    {
+      stories.length > 0 && (
+        <section class="research-section">
+          <h2 class="section-label">{page.storiesLabel}</h2>
+          <ul class="research-grid">
+            {stories.map((story) => (
+              <ResearchCard
+                title={story.title}
+                summary={story.summary}
+                status={story.status}
+                links={linksFor(story)}
+              />
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      selected.length > 0 && (
+        <section class="research-section">
+          <h2 class="section-label">{page.publicationsLabel}</h2>
+          <ul class="pub-list">
+            {selected.map((entry) => (
+              <PublicationRow entry={entry} />
+            ))}
+          </ul>
+          <p class="research-more">
+            <a href={`${site.base}/publications/`}>{page.allPublicationsLabel} →</a>
+          </p>
+        </section>
+      )
+    }
+
+    <section class="research-section">
+      <h2 class="section-label">{page.cvLabel}</h2>
+      <p class="research-cv">
+        <a href={`${site.base}/cv/`}>{page.cvLabel} →</a>
+        {
+          cvHref && (
+            <a class="research-cv-pdf" href={cvHref}>
+              {page.cvPdfLabel} ↓
+            </a>
+          )
+        }
+        <span class="research-cv-note">{page.cvDescription}</span>
+      </p>
+    </section>
+  </div>
+</Page>
+
+<style>
+  .research {
+    width: 100%;
+    max-width: var(--article-width);
+    margin-inline: auto;
+    padding: var(--space-xl) var(--space-md) var(--space-2xl);
+  }
+
+  .research-header {
+    margin-bottom: var(--space-2xl);
+  }
+
+  .research-title {
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    font-weight: var(--weight-bold);
+    margin: 0 0 var(--space-md);
+  }
+
+  .research-intro p {
+    font-family: var(--font-serif);
+    font-size: var(--article-font-size);
+    line-height: var(--article-line-height);
+    margin: 0 0 var(--article-para-gap);
+  }
+
+  .research-section {
+    margin-top: var(--space-2xl);
+  }
+
+  .section-label {
+    margin: 0 0 var(--space-md);
+    padding-bottom: var(--space-xs);
+    border-bottom: var(--border-width-hairline) solid var(--global-divider-color);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--global-text-color-light);
+  }
+
+  .research-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .pub-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .research-more,
+  .research-cv {
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    margin: var(--space-md) 0 0;
+  }
+
+  .research-more a,
+  .research-cv a {
+    color: var(--global-theme-color);
+    transition: color var(--motion-fast) var(--ease-standard);
+  }
+
+  .research-more a:hover,
+  .research-cv a:hover {
+    color: var(--global-hover-color);
+  }
+
+  .research-cv-pdf {
+    margin-left: var(--space-md);
+  }
+
+  .research-cv-note {
+    margin-left: var(--space-sm);
+    color: var(--global-text-color-light);
+  }
+
+  @media (max-width: 768px) {
+    .research-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

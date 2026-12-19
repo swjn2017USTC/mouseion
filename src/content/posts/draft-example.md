@@ -4,7 +4,7 @@ date: 2025-06-01
 draft: true
 description: Draft posts are excluded from all listings, search, and RSS — but still build to HTML.
 tags: [meta]
-categories: [tutorial]
+category: research
 toc: false
 ---
 

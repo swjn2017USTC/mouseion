@@ -1,0 +1,105 @@
+---
+import Giscus from '@components/Giscus.astro';
+import PostNav from '@components/writing/PostNav.astro';
+import RelatedPosts from '@components/writing/RelatedPosts.astro';
+import SeriesNav from '@components/writing/SeriesNav.astro';
+import SocialShare from '@components/writing/SocialShare.astro';
+import { site } from '@config/site';
+import { relatedPosts } from '@utils/posts';
+import type { CollectionEntry } from 'astro:content';
+
+/**
+ * Everything after the article body: tags, series navigation, previous/next, related writing,
+ * the share row, and the optional comment thread.
+ *
+ * Order is deliberate — the reader gets the "where am I in this series / what next" answers
+ * before the soft-sell share links.
+ */
+interface Props {
+  post: CollectionEntry<'posts'>;
+  /** All posts, newest first. */
+  allPosts: CollectionEntry<'posts'>[];
+  /** Canonical URL, used by the share links. */
+  canonicalURL: string;
+}
+
+const { post, allPosts, canonicalURL } = Astro.props;
+const {
+  tags = [],
+  title,
+  description,
+  relatedPosts: showRelated = false,
+  comments = false,
+} = post.data;
+
+const related = showRelated ? relatedPosts(post, allPosts) : [];
+---
+
+{
+  tags.length > 0 && (
+    <div class="article-tags">
+      <h2 class="article-tags-label">{site.writing.labels.tags}</h2>
+      <ul>
+        {tags.map((tag) => (
+          <li>
+            <a href={`${site.base}/writing/tag/${tag}/`}>#{tag}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+<SeriesNav post={post} allPosts={allPosts} />
+
+<PostNav post={post} allPosts={allPosts} />
+
+{related.length > 0 && <RelatedPosts posts={related} />}
+
+{
+  site.features.socialShare && (
+    <SocialShare title={title} url={canonicalURL} description={description} />
+  )
+}
+
+{site.giscus.enabled && comments && <Giscus />}
+
+<style>
+  .article-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-xs) var(--space-sm);
+    margin-top: var(--space-2xl);
+  }
+
+  .article-tags-label {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--global-text-color-light);
+  }
+
+  .article-tags ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+  }
+
+  .article-tags a {
+    color: var(--global-theme-color);
+    transition: color var(--motion-fast) var(--ease-standard);
+  }
+
+  .article-tags a:hover {
+    color: var(--global-hover-color);
+  }
+</style>

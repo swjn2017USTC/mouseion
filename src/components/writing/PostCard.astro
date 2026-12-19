@@ -1,0 +1,192 @@
+---
+import { site } from '@config/site';
+import { withBase } from '@utils/base';
+import { readingTime } from '@utils/reading-time';
+import type { CollectionEntry } from 'astro:content';
+
+/**
+ * One row in a Writing list — date, title, deck, and a `category · N min` line.
+ *
+ * Used by the Writing index, the category/tag/year archives, the paginated pages, and the
+ * homepage's latest-writing section, so every listing reads the same way.
+ */
+type LocalPost = CollectionEntry<'posts'>;
+
+/** A synthetic external post object (constructed in the Writing listing page). */
+interface ExternalPost {
+  external: true;
+  id: string;
+  url: string;
+  data: {
+    title: string;
+    date: Date;
+    description?: string;
+    tags: string[];
+    category?: string;
+    image?: string;
+  };
+  body?: undefined;
+}
+
+type PostEntry = LocalPost | ExternalPost;
+
+interface Props {
+  post: PostEntry;
+}
+
+const { post } = Astro.props;
+
+const isExternal = 'external' in post && post.external === true;
+const local = post as LocalPost;
+
+const title = post.data.title;
+const date = post.data.date;
+const category = post.data.category;
+const deck = isExternal ? post.data.description : (local.data.deck ?? local.data.description);
+const thumbnail = post.data.image;
+const image = thumbnail ? withBase(thumbnail) : undefined;
+
+const href = isExternal ? (post as ExternalPost).url : `${site.base}/writing/${post.id}/`;
+
+const minutes =
+  !isExternal && local.body ? readingTime(local.body, site.writing.wordsPerMinute) : undefined;
+
+const iso = date.toISOString();
+const formattedDate = `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(
+  date.getDate(),
+).padStart(2, '0')}`;
+---
+
+<li class="post-row">
+  <p class="post-row-date">
+    <time datetime={iso}>{formattedDate}</time>
+  </p>
+
+  <div class="post-row-body">
+    <h3 class="post-row-title">
+      <a href={href} {...isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {}}>
+        {title}{
+          isExternal && (
+            <span class="post-row-external" aria-hidden="true">
+              ↗
+            </span>
+          )
+        }
+      </a>
+    </h3>
+
+    {deck && <p class="post-row-deck">{deck}</p>}
+
+    <p class="post-row-meta">
+      {category && <span class="post-row-category">{category}</span>}
+      {category && minutes && <span aria-hidden="true">·</span>}
+      {
+        minutes && (
+          <span>
+            {minutes} {site.writing.labels.readingTime}
+          </span>
+        )
+      }
+    </p>
+  </div>
+
+  {
+    image && (
+      <a class="post-row-thumb" href={href} tabindex="-1" aria-hidden="true">
+        <img src={image} alt="" loading="lazy" width="200" height="120" />
+      </a>
+    )
+  }
+</li>
+
+<style>
+  .post-row {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+    gap: var(--space-md);
+    align-items: start;
+    padding: var(--space-md) 0;
+    border-bottom: var(--border-width-hairline) solid var(--global-divider-color);
+    list-style: none;
+  }
+
+  .post-row:last-child {
+    border-bottom: none;
+  }
+
+  .post-row-date {
+    margin: 0;
+    padding-top: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--global-text-color-light);
+  }
+
+  .post-row-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-tight);
+  }
+
+  .post-row-title a {
+    color: var(--global-text-color);
+    transition: color var(--motion-fast) var(--ease-standard);
+  }
+
+  .post-row-title a:hover {
+    color: var(--global-theme-color);
+  }
+
+  .post-row-external {
+    margin-left: 0.25em;
+    font-size: 0.7em;
+    opacity: 0.6;
+  }
+
+  .post-row-deck {
+    margin: var(--space-2xs) 0 0;
+    max-width: var(--article-width);
+    font-family: var(--font-serif);
+    font-size: var(--text-base);
+    color: var(--global-text-color-light);
+  }
+
+  .post-row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-xs);
+    margin: var(--space-2xs) 0 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    color: var(--global-text-color-light);
+  }
+
+  .post-row-category {
+    text-transform: capitalize;
+  }
+
+  .post-row-thumb img {
+    display: block;
+    width: 200px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+  }
+
+  @media (max-width: 768px) {
+    .post-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xs);
+    }
+
+    .post-row-date {
+      padding-top: 0;
+    }
+
+    .post-row-thumb {
+      display: none;
+    }
+  }
+</style>

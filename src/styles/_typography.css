@@ -1,12 +1,49 @@
 /*
- * Typography — matches al-folio's font stack exactly.
- * Fonts are loaded via Google Fonts in Base.astro.
+ * as-folio typography tokens
+ *
+ * Font stacks live in Tailwind's `@theme` so both CSS variables (`--font-*`) and utilities
+ * (`font-serif`) resolve to the same definitions. Scale / leading / tracking tokens live in
+ * `:root` and are consumed by the base element styles below and by `_article.css`.
+ *
+ * Serif policy (spec §17, decision D8 option B): the long-form stack names Source Serif 4 and the
+ * system CJK serifs, but no webfont is shipped in V1 — Latin text falls back to the platform
+ * serif and Chinese to the system Songti faces. Swapping in `@fontsource/source-serif-4` later is
+ * a one-line dependency change plus an `@font-face` block; nothing else in the token layer moves.
  */
 
 @theme {
-  --font-sans: 'Roboto', system-ui, -apple-system, sans-serif;
-  --font-condensed: 'Roboto Condensed', 'Arial Narrow', sans-serif;
+  /* UI / navigation — system sans first (spec §17) */
+  --font-sans:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  /* Long-form body (spec §17) */
+  --font-serif:
+    'Source Serif 4', 'Source Han Serif SC', 'Noto Serif CJK SC', 'Songti SC', 'STSong', serif;
   --font-mono: 'Source Code Pro', 'Roboto Mono', 'Fira Code', ui-monospace, monospace;
+}
+
+:root {
+  /* Type scale. Article heading sizes come from spec §6.3 and are applied in `_article.css`;
+     page chrome keeps its own sizes until P03–P05 restyle those pages. */
+  --text-xs: 0.78rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-h3: 1.28rem;
+  --text-h2: 1.65rem;
+  --text-h1: clamp(2.15rem, 5vw, 3.55rem);
+
+  /* Leading */
+  --leading-tight: 1.25;
+  --leading-ui: 1.6;
+
+  /* Tracking (small caps / label text) */
+  --tracking-label: 0.06em;
+
+  /* Weights */
+  --weight-body: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
 }
 
 /* ─── Base typography ────────────────────────────────────────────────────── */
@@ -14,7 +51,7 @@
 html {
   font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.6;
+  line-height: var(--leading-ui);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -32,19 +69,33 @@ h4,
 h5,
 h6 {
   font-family: var(--font-sans);
-  font-weight: 700;
-  scroll-margin-top: 66px; /* offset for fixed navbar */
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  /* offset for the fixed navbar */
+  scroll-margin-top: calc(var(--navbar-height) + 0.6rem);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 /* Links */
 a {
   color: var(--global-theme-color);
   text-decoration: none;
-  transition: color 0.15s ease;
+  transition: color var(--motion-fast) var(--ease-standard);
 }
 
 a:hover {
   color: var(--global-hover-color);
+}
+
+/* Selected text — the accent's "selected state" role */
+::selection {
+  background-color: var(--accent-soft);
+  color: var(--text);
 }
 
 /* Code */
@@ -56,24 +107,26 @@ pre {
 
 code:not(pre code) {
   background-color: var(--global-code-bg-color);
-  border-radius: 3px;
+  border: var(--border-width-hairline) solid var(--border);
+  border-radius: var(--radius-sm);
   padding: 0.1em 0.3em;
 }
 
 /* Blockquotes */
 blockquote {
-  border-left: 5px solid var(--global-theme-color);
-  padding: 10px 30px;
+  border-left: var(--border-width-accent) solid var(--global-theme-color);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  padding: var(--space-md) var(--space-lg);
   color: var(--global-text-color-light);
   font-style: italic;
-  font-size: 1.2rem;
+  font-size: var(--text-lg);
   background: var(--global-bg-color);
-  margin: 1.5rem 0;
+  margin: var(--space-lg) 0;
 }
 
 /* Horizontal rule */
 hr {
   border: none;
-  border-top: 1px solid var(--global-divider-color);
-  margin: 2rem 0;
+  border-top: var(--border-width-hairline) solid var(--global-divider-color);
+  margin: var(--space-xl) 0;
 }

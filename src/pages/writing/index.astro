@@ -1,0 +1,157 @@
+---
+import Pagination from '@components/Pagination.astro';
+import CategoryFilter from '@components/writing/CategoryFilter.astro';
+import PostCard from '@components/writing/PostCard.astro';
+import { site } from '@config/site';
+import Page from '@layouts/Page.astro';
+import { fetchExternalPosts } from '@utils/external-posts';
+import { getCollection } from 'astro:content';
+
+/**
+ * Writing index — filter chips (All + the five categories), then a year-grouped list.
+ *
+ * Order: pinned first, then newest. The list is paginated; the year headings link to the
+ * year archives.
+ */
+
+const localPosts = (await getCollection('posts'))
+  .filter((p) => !p.data.hidden && !p.data.draft)
+  .sort((a, b) => {
+    if (a.data.pinned !== b.data.pinned) return a.data.pinned ? -1 : 1;
+    return b.data.date.getTime() - a.data.date.getTime();
+  });
+
+const externalPosts = await fetchExternalPosts();
+
+type LocalPost = (typeof localPosts)[number];
+type ExternalPost = {
+  external: true;
+  id: string;
+  url: string;
+  data: {
+    title: string;
+    date: Date;
+    description?: string;
+    tags: string[];
+    category?: string;
+    image?: string;
+  };
+  body?: undefined;
+};
+
+const allPosts: (LocalPost | ExternalPost)[] = [
+  ...localPosts,
+  ...externalPosts.map((ep) => ({
+    external: true as const,
+    id: ep.url,
+    url: ep.url,
+    body: undefined,
+    data: {
+      title: ep.title,
+      date: ep.publishedDate,
+      description: ep.description,
+      tags: ep.tags,
+      category: ep.category,
+      image: undefined,
+    },
+  })),
+].sort((a, b) => {
+  const aPin = 'pinned' in a.data ? (a.data as { pinned?: boolean }).pinned : false;
+  const bPin = 'pinned' in b.data ? (b.data as { pinned?: boolean }).pinned : false;
+  if (aPin !== bPin) return aPin ? -1 : 1;
+  return b.data.date.getTime() - a.data.date.getTime();
+});
+
+const perPage = site.writing.postsPerPage;
+const totalPages = Math.max(1, Math.ceil(allPosts.length / perPage));
+const pagePosts = allPosts.slice(0, perPage);
+
+const postsByYear = new Map<number, typeof pagePosts>();
+for (const post of pagePosts) {
+  const year = post.data.date.getFullYear();
+  if (!postsByYear.has(year)) postsByYear.set(year, []);
+  postsByYear.get(year)!.push(post);
+}
+const years = [...postsByYear.keys()].sort((a, b) => b - a);
+---
+
+<Page title={site.writing.name} description={site.writing.description}>
+  <div class="writing-index">
+    <header class="index-header">
+      <h1 class="index-title">{site.writing.name}</h1>
+      <p class="index-description">{site.writing.description}</p>
+    </header>
+
+    <CategoryFilter />
+
+    {
+      pagePosts.length === 0 ? (
+        <p class="index-empty">{site.writing.emptyMessage}</p>
+      ) : (
+        years.map((year) => (
+          <>
+            <h2 class="year-heading">
+              <a href={`${site.base}/writing/year/${year}/`}>{year}</a>
+            </h2>
+            <ul class="post-list">
+              {postsByYear.get(year)!.map((post) => (
+                <PostCard post={post} />
+              ))}
+            </ul>
+          </>
+        ))
+      )
+    }
+
+    <Pagination
+      currentPage={1}
+      totalPages={totalPages}
+      prevUrl={undefined}
+      nextUrl={totalPages > 1 ? `${site.base}/writing/page/2/` : undefined}
+      basePath={`${site.base}/writing/`}
+    />
+  </div>
+</Page>
+
+<style>
+  .index-header {
+    margin-bottom: var(--space-lg);
+  }
+
+  .index-title {
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    font-weight: var(--weight-bold);
+    margin: 0 0 var(--space-2xs);
+  }
+
+  .index-description {
+    font-family: var(--font-serif);
+    font-size: var(--text-base);
+    color: var(--global-text-color-light);
+    max-width: var(--article-width);
+    margin: 0;
+  }
+
+  .index-empty {
+    font-family: var(--font-sans);
+    color: var(--global-text-color-light);
+  }
+
+  .year-heading {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-body);
+    color: var(--global-text-color-light);
+    margin: var(--space-xl) 0 var(--space-xs);
+  }
+
+  .year-heading a {
+    color: inherit;
+    transition: color var(--motion-fast) var(--ease-standard);
+  }
+
+  .year-heading a:hover {
+    color: var(--global-theme-color);
+  }
+</style>

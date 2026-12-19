@@ -1,0 +1,80 @@
+---
+import { site } from '@config/site';
+import { WRITING_CATEGORIES } from '@config/writing';
+
+/**
+ * Writing filter chips — "All" plus the fixed category vocabulary from
+ * `src/config/writing.ts`. Rendered on the index and every page of it so the filter is always
+ * reachable; `active` marks the current archive.
+ */
+interface Props {
+  /** Category slug currently being viewed, if any. */
+  active?: string;
+}
+
+const { active } = Astro.props;
+const allLabel = site.writing.labels.all;
+---
+
+<nav class="category-filter" aria-label={site.writing.name}>
+  <ul>
+    <li>
+      <a
+        class:list={['chip', { 'chip--active': !active }]}
+        href={`${site.base}/writing/`}
+        aria-current={!active ? 'page' : undefined}
+      >
+        {allLabel}
+      </a>
+    </li>
+    {
+      WRITING_CATEGORIES.map((category) => (
+        <li>
+          <a
+            class:list={['chip', { 'chip--active': active === category }]}
+            href={`${site.base}/writing/category/${category}/`}
+            aria-current={active === category ? 'page' : undefined}
+          >
+            {category}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .category-filter ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    list-style: none;
+    padding: 0;
+    margin: 0 0 var(--space-md);
+  }
+
+  .chip {
+    display: inline-block;
+    padding: 0.2rem 0.7rem;
+    border: var(--border-width-hairline) solid var(--global-divider-color);
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    text-transform: capitalize;
+    color: var(--global-text-color-light);
+    transition:
+      border-color var(--motion-fast) var(--ease-standard),
+      color var(--motion-fast) var(--ease-standard);
+  }
+
+  .chip:hover {
+    border-color: var(--global-theme-color);
+    color: var(--global-theme-color);
+  }
+
+  .chip--active {
+    border-color: var(--global-theme-color);
+    color: var(--global-theme-color);
+    font-weight: var(--weight-medium);
+  }
+</style>

@@ -1,3 +1,11 @@
+# Mouseion 内容维护
+
+请先阅读 [中文操作手册](docs/MOUSEION.md)。当前版本以 `src/press/catalog.json` 中经发布的记录生成双语页面。在线后台管理日常资料。站点开关见 `src/config/site.ts` 的 `publishing`，界面翻译见 `src/press/labels.ts`。旧版 Markdown、BibTeX 和 YAML 留作原始资料，改动这些文件不会直接更新当前网站。
+
+以下为旧版主题参考。
+
+---
+
 # Customization Guide
 
 This guide walks through every aspect of personalizing your as-folio site.
@@ -10,26 +18,27 @@ This guide walks through every aspect of personalizing your as-folio site.
 2. [Site identity](#2-site-identity)
 3. [Profile photo](#3-profile-photo)
 4. [Social links](#4-social-links)
-5. [About page content](#5-about-page-content)
-6. [Blog posts](#6-blog-posts)
-7. [Publications (BibTeX)](#7-publications-bibtex) — BibTeX fields, co-author links, citation badges
-8. [Projects](#8-projects)
-9. [CV](#9-cv)
-10. [Books](#10-books)
-11. [Teaching](#11-teaching)
-12. [People / Lab members](#12-people--lab-members)
-13. [Repositories page](#13-repositories-page)
-14. [Announcements](#14-announcements)
-15. [Dark mode](#15-dark-mode)
-16. [Comments (Giscus / Disqus)](#16-comments-giscus--disqus)
-17. [Analytics](#17-analytics)
-18. [Newsletter](#18-newsletter)
+5. [Home and About pages](#5-home-and-about-pages)
+6. [Navigation](#6-navigation)
+7. [Writing](#7-writing)
+8. [Notes](#8-notes)
+9. [Research hub](#9-research-hub)
+10. [Publications (BibTeX)](#10-publications-bibtex) — BibTeX fields, co-author links, citation badges
+11. [Projects](#11-projects)
+12. [CV](#12-cv)
+13. [Reading](#13-reading)
+14. [About](#14-about)
+15. [Announcements](#15-announcements)
+16. [Dark mode](#16-dark-mode)
+17. [Comments (Giscus / Disqus)](#17-comments-giscus--disqus)
+18. [Analytics](#18-analytics)
 19. [Cookie consent](#19-cookie-consent)
 20. [Search](#20-search)
 21. [Deployment base path](#21-deployment-base-path)
 22. [Enabling / disabling features](#22-enabling--disabling-features)
 23. [Custom styles](#23-custom-styles)
 24. [Footer position](#24-footer-position)
+25. [Design tokens](#25-design-tokens)
 
 ---
 
@@ -153,60 +162,193 @@ socials: {
 
 ---
 
-## 5. About page content
+## 5. Home and About pages
 
-Edit `src/pages/index.astro` to change the bio text. The About page auto-pulls from:
+`src/pages/index.astro` is the homepage; `src/pages/about.astro` is the About page and renders
+`src/components/about/AboutIntro.astro` (name, subtitle, profile photo, biography from
+`src/data/about.mdx`, social links). Edit `src/data/about.mdx` to change the bio text.
 
-- **Announcements**: up to `site.announcements.limit` items from `src/content/announcements/`
-- **Latest posts**: up to `site.latestPosts.limit` posts from `src/content/posts/`
-- **Selected papers**: entries with `selected = {true}` in `src/data/papers.bib`
+### Homepage sections
 
-All three sections can be disabled in `site.ts`.
+The homepage is one editorial column, composed of six components in a fixed order (spec §3):
+
+| Section | Component | Content source |
+| --- | --- | --- |
+| Hero | `src/components/home/Hero.astro` | `site.author.name`, `site.home.taglines`, `site.home.tagline`, `site.home.cta`, `site.socials` |
+| Three identities | `src/components/home/IdentityGrid.astro` | `site.home.identities` |
+| Latest writing | `src/components/home/LatestWriting.astro` | `src/content/posts/` (newest `site.home.limits.writing`) |
+| Selected research | `src/components/home/SelectedResearch.astro` | `src/data/papers.bib` entries with `selected = {true}` |
+| Selected projects | `src/components/home/SelectedProjects.astro` | `src/content/projects/` (first `site.home.limits.projects` by `importance`) |
+| Now | `src/components/home/NowReading.astro` | `site.home.thinking` + `src/content/books/` with `status: reading` |
+
+All homepage copy lives under `home` in `site.ts`:
+
+```typescript
+home: {
+  taglines: [
+    'Computational biology · Spatial omics · AI-assisted research',
+    'History · Philosophy · Political Economy',
+  ],
+  tagline: 'Science, tools, histories, and notes from an unfinished education.',
+  cta: [
+    { label: 'Research', href: '/research/' },
+    { label: 'Writing', href: '/writing/' },
+    { label: 'Projects', href: '/projects/' },
+  ],
+  showPhoto: false,              // the hero stays textual
+  identities: [ /* label + items, three entries */ ],
+  limits: { writing: 3, research: 4, projects: 2, reading: 4 },
+  sections: { /* section headings + shared "view all" label */ },
+  linkLabels: { paper: 'Paper', code: 'Code', project: 'Project', github: 'GitHub' },
+  thinking: [ /* one sentence per current thread, shown in Now */ ],
+},
+```
+
+Sections render nothing when their source is empty — an empty collection never leaves a bare
+heading behind. Mobile keeps the desktop order and stacks; there is no separate mobile layout.
 
 ---
 
-## 6. Blog posts
+## 6. Navigation
 
-Create `.md` or `.mdx` files in `src/content/posts/`:
+The top-level navigation is six entries, configured in `site.ts`:
+
+```typescript
+navbar: {
+  items: [
+    { label: 'Home', href: '/' },
+    { label: 'Writing', href: '/writing/' },
+    { label: 'Research', href: '/research/' },
+    { label: 'Projects', href: '/projects/' },
+    { label: 'Notes', href: '/notes/' },
+    { label: 'About', href: '/about/' },
+  ],
+},
+```
+
+Items may also be dropdown groups (`{ label, children: [...] }`, max 2 levels). Search and the
+theme toggle live on the right of the bar and are not nav items.
+
+One section remains routed but is deliberately outside the six-item nav: `/reading/` (the reading
+shelf). It is reachable from the homepage Now section and from the About block
+(`src/components/about/AboutIntro.astro`).
+
+The `announcements` collection and its `/news/`-era config are currently unreferenced: the
+homepage Now section replaced the old news list. Whether announcements are renamed to `now` or
+dropped is a content decision for the content-replacement phase.
+
+---
+
+## 7. Writing
+
+Copy-paste authoring templates for every content type live in `docs/templates/` (Writing essay in
+Chinese and English, technical `layout: distill`, notes, projects, books, research stories, BibTeX
+entries, About text). They are schema-valid: copy one into place, rename it, replace the body.
+
+Create `.md` or `.mdx` files in `src/content/posts/`. Files stay **flat** — one directory for all
+Writing, no per-category folders:
+
+```text
+src/content/posts/
+├── cjk-long-form-essay.md
+├── mixed-language-essay.md
+└── technical-writeup.mdx
+```
+
+The category comes from frontmatter, so re-categorising a post never changes its URL
+(`/writing/<slug>/` is derived from the file name only).
 
 ```yaml
 ---
-title: "Post Title"
+title: 'Post Title'
+deck: 'Optional subtitle shown under the title'   # optional
 date: 2024-06-01
-lastmod: 2024-09-01  # optional: last modified date — shown in header and JSON-LD
-description: "Shown in listings and meta tags"
-tags: [physics, math]
-categories: [science]
-math: true           # enable KaTeX rendering
-toc: true            # sidebar table of contents (default: true)
-pinned: false        # pin to top of blog listing
-hidden: false        # hide from listing (accessible via URL)
-draft: false         # exclude from listings and search index until published
+lastmod: 2024-09-01        # optional: shown in the header and JSON-LD dateModified
+category: history          # life | research | history | philosophy | society — exactly one
+lang: zh-CN                # optional: sets <html lang>; defaults to site.lang
+layout: essay              # essay (default) | distill
+description: 'Shown in listings and meta tags'
+tags: [Tang, political-history]   # multi-valued — the index, where category is the shelf
+featured: false            # eligible for the homepage highlight slot
+comments: false            # opt this post into Giscus (requires site.giscus.enabled)
+series:                    # optional
+  name: '读《资治通鉴》'
+  order: 1
+math: true                 # enable KaTeX rendering
+toc: true                  # sidebar table of contents (default: true)
+pinned: false              # pin to top of the Writing listing
+hidden: false              # hide from listing (accessible via URL)
+draft: false               # exclude from listings and search index until published
 image: /assets/img/post-thumb.jpg
 ---
 
 Post body in Markdown/MDX.
-
-Inline math: $E = mc^2$
-
-Display math:
-$$
-\int_{-\infty}^{\infty} e^{-x^2} dx = \sqrt{\pi}
-$$
 ```
 
-### Blog listing options
+`category` is required and is validated against the fixed vocabulary in
+`src/config/writing.ts` — the same list feeds the category filters and the
+`/writing/category/<category>/` archives, so schema and UI cannot drift. Tags, by contrast, are
+free-form and multi-valued.
+
+### Article layouts
+
+`layout: essay` renders long-form prose through `src/layouts/Post.astro`.
+`layout: distill` renders the technical/academic layout through `src/layouts/Distill.astro`
+(authors, citations, wide figures, notebook cells) and is the right choice for research
+write-ups and tutorials.
+
+> Note: `@astrojs/mdx` reserves the `layout` frontmatter key for its own layout-component
+> feature. The build strips the two Writing layout tokens (`essay`, `distill`) before MDX sees
+> them — see `rehypeStripWritingLayout` in `astro.config.mjs`. A genuine MDX layout path still
+> works.
+
+### The essay layout (long-form reading)
+
+`layout: essay` is the reading surface: one narrow measure (`--article-width`, 44rem), serif body
+text, and nothing between the reader and the text.
+
+| Part | Component | Notes |
+| --- | --- | --- |
+| Article header | `src/components/writing/ArticleHeader.astro` | category → title → deck → `date · N min · updated` |
+| Body | `.article-body` in `_article.css` | serif 18px/1.9 (17px/1.85 below 768px); headings, lists, quotes, figures, tables, code, footnotes |
+| Table of contents | `src/components/TOC.astro` | sticky in the left gutter at ≥1200px; hidden on narrow screens |
+| Article footer | `src/components/writing/ArticleFooter.astro` | tags → series → previous/next → related writing → share → comments |
+| Series | `src/components/writing/SeriesNav.astro` | active when `series.name` matches other posts; ordered by `series.order` |
+| Previous / next | `src/components/writing/PostNav.astro` | chronological neighbours across all published Writing |
+| Related writing | `src/components/writing/RelatedPosts.astro` | opt in per post with `relatedPosts: true`; ranks by shared tags |
+
+**Footnotes** are GitHub-flavoured Markdown (`[^label]` plus `[^label]: text`) and render at the
+end of the article with back-links. Anchor targets carry a `scroll-margin-top` equal to the
+navbar height, so tapping a reference — or the ↩ back-link, on a phone — always lands with the
+target visible below the fixed header.
+
+**Print / Save as PDF** is handled by `src/styles/_print.css`: chrome, TOC, comments, series,
+tags and previous/next are hidden, the measure widens to the page, colours collapse to black on
+white, external links print their URL, and headings/figures/code avoid page breaks mid-element.
+
+### Listing options
 
 Control reading-speed estimate and the empty-state message:
 
 ```typescript
-blog: {
+writing: {
   wordsPerMinute: 200,              // used to calculate estimated reading time
   emptyMessage: 'No posts yet. Check back soon!',
 },
 ```
 
-Posts in the listing are grouped by year automatically.
+`/writing/` opens with filter chips — `All` plus the five categories — above a year-grouped
+list (year headings link to the year archive). Rows are `date · title · deck · category · N min`
+and come from `src/components/writing/PostCard.astro`, which is also used by the category, tag
+and year archives, by their paginated pages, and by the homepage. Archives live at
+`/writing/category/<category>/`, `/writing/tag/<tag>/`, `/writing/year/<year>/`, with pagination
+under `page/<n>/`.
+
+Reading time counts Latin words at `site.writing.wordsPerMinute` and CJK characters at 400
+characters per minute, so a Chinese essay is not reported as a one-minute read.
+
+All labels on these surfaces — filter chip, contents, updated, series, related, previous, next,
+tags, reading time — come from `site.writing.labels`.
 
 ### MDX components available in posts
 
@@ -240,7 +382,103 @@ Enable in frontmatter:
 
 ---
 
-## 6. Publications (BibTeX)
+## 8. Notes
+
+Notes are lighter than Writing — a sentence, a source note, a quick method record. Create
+`.md` files in `src/content/notes/`:
+
+```yaml
+---
+title: 'A Short Note on Reading Slowly'
+date: 2026-09-04
+deck: 'Optional one-line summary'
+lang: en            # optional: sets <html lang>; defaults to site.lang
+tags: [reading]
+draft: false
+lastmod: 2026-09-10 # optional
+---
+```
+
+They are listed at `/notes/` (grouped by year) and rendered at `/notes/<slug>/`.
+
+---
+
+## 9. Research
+
+`/research/` leads with prose, not a paper list: research identity, then the selected stories,
+then the selected publications, then the way out (full list, CV). It is a single narrow column at
+the article measure.
+
+```text
+Research
+  research identity      site.pages.research.intro   (one paragraph per entry)
+  Selected research      src/data/research.yml       (cards, links to paper/code/project)
+  Selected publications  src/data/papers.bib         (selected = {true}), rows link to /publications/<key>/
+  CV                     site.socials.cv_pdf
+```
+
+`/publications/` and `/cv/` keep their stable top-level routes — they are not nested under
+`/research/`. Page copy and labels live in `site.ts`:
+
+```typescript
+pages: {
+  research: {
+    title: 'Research',
+    description: 'Publications, current work, and the CV.',
+    intro: ['First paragraph…', 'Second paragraph…'],
+    storiesLabel: 'Selected research',
+    publicationsLabel: 'Selected publications',
+    allPublicationsLabel: 'All publications',
+    cvLabel: 'CV',
+    cvDescription: 'Education, positions, and a downloadable PDF.',
+  },
+},
+```
+
+### Research stories (`src/data/research.yml`)
+
+Each story needs a `title` and a `summary`; everything else is optional:
+
+```yaml
+- title: Recovering structure from sparse measurements
+  summary: >-
+    Two sentences on what the work is about — the part a paper title cannot carry.
+  status: current          # optional grouping label
+  order: 1                 # lower first; entries without one sort last
+  paper: einstein1905brownian              # BibTeX key → /publications/<key>/
+  code: https://github.com/you/repo        # external link
+  project: /projects/your-project          # internal link (site base is prepended)
+  website: https://example.com
+```
+
+A malformed entry is skipped with a warning rather than failing the build, and a `paper` key that
+does not exist in `papers.bib` is dropped with a warning — so a typo degrades to a missing link,
+not a broken site.
+
+---
+
+## 10. Publications (BibTeX)
+
+`/publications/` is the full list: search, year grouping, abstracts, and copyable BibTeX. It stays
+at its stable top-level route and is linked from `/research/` and from the homepage's selected
+research block.
+
+Presentation is deliberately quiet — each entry is a citation with a single row of small accent
+links, not a bar of bordered buttons and metric badges:
+
+```typescript
+publications: {
+  badges: {
+    altmetric: false,     // third-party badge images + scripts are off by default
+    dimensions: false,
+    googleScholar: false,
+    inspirehep: false,
+  },
+},
+```
+
+Turn an individual badge back on here (or per entry in BibTeX) if the noise is worth it. The
+venue abbreviation renders as a hairline tag rather than a filled colour chip.
 
 Edit `src/data/papers.bib`. Standard BibTeX format with extra as-folio fields:
 
@@ -371,7 +609,7 @@ This calls the [OpenAlex API](https://openalex.org) (free, no auth) to fetch cur
 
 ---
 
-## 7. Projects
+## 11. Projects
 
 Create `.md` files in `src/content/projects/`:
 
@@ -395,19 +633,37 @@ Project description content (Markdown).
 
 Add images to `public/assets/img/projects/`.
 
-Set the subtitle shown below the page heading in `site.ts`:
+`github_stars` is accepted in frontmatter but no longer used: the Projects page does not call the
+GitHub API, and cards show a plain GitHub link instead of a live count.
+
+### Layout
+
+`/projects/` groups cards by the `category` frontmatter field — one hairline label per group,
+two cards per row on desktop, one on mobile. Projects without a category render first, above the
+groups. Each card is a single link (cover, title, description, GitHub), so there is no
+click-handling JavaScript and no nested interactive elements.
+
+`/projects/<slug>/` is the story layout: category eyebrow, serif title, summary deck, link row
+(GitHub / website), cover image, the story itself at the article measure with long-form
+typography, then `related_publications` resolved from `papers.bib` as a quiet publication list.
+Add `giscus_comments: true` to a project to enable its comment thread.
+
+Page copy and the related-publications heading live in `site.ts`:
 
 ```typescript
 pages: {
   projects: {
-    description: 'A growing collection of your cool projects.',
+    title: 'Projects',
+    description: 'Tools, pipelines, and open-source work — what each one is for, not just where it lives.',
+    emptyMessage: 'No projects yet.',
+    storyPublicationsLabel: 'Related publications',
   },
 },
 ```
 
 ---
 
-## 8. CV
+## 12. CV
 
 The CV page supports two formats — switch with `site.cv.format`.
 
@@ -451,7 +707,7 @@ cv: {
 
 ---
 
-## 9. Books
+## 13. Reading
 
 Create `.md` files in `src/content/books/`:
 
@@ -475,96 +731,33 @@ importance: 1 # sort order within the same year
 Optional personal notes about the book.
 ```
 
-Books are grouped by year read (most recent first). Books without dates go in a "To Read" section.
+Books are grouped by year read (most recent first) and rendered at `/reading/`
+(`src/pages/reading.astro`). Books without dates go in a "To Read" section.
 
 ---
 
-## 10. Teaching
+## 14. About
 
-Create `.md` files in `src/content/teaching/`:
-
-```yaml
----
-title: 'Introduction to Quantum Mechanics'
-code: 'PHYS 401'
-description: 'Undergraduate course covering wave functions and operators'
-term: 'Spring 2024'
-institution: 'Your University'
-url: https://course-website.example.com
-importance: 1
-category: current # 'current' or 'past'
----
-Course description content (optional).
-```
-
-Set the subtitle shown below the page heading in `site.ts`:
+`/about/` is narrative first (spec §13): name and position, a short portrait, the written
+introduction from `src/data/about.mdx`, then the labelled link list. No section grid, no timeline.
 
 ```typescript
 pages: {
-  teaching: {
-    description: 'Course materials, schedules, and resources for classes taught.',
+  about: {
+    title: 'About',                                   // document title
+    description: 'What I work on, how I work, and where else to find me.',
+    linksLabel: 'Elsewhere',                          // heading above the link list
   },
 },
 ```
 
----
-
-## 11. People / Lab members
-
-Create `.md` files in `src/content/people/`:
-
-```yaml
----
-name: 'Lab Member Name'
-role: 'PhD Student'
-photo: /assets/img/people/member.jpg
-description: 'Research interests: quantum computing, information theory'
-website: https://member-site.com
-github: github-username
-scholar: SCHOLAR_ID
-orcid: 0000-0000-0000-0000
-importance: 1
-group: current # 'current' or 'alumni'
----
-```
+The link list is generated from `site.socials` (CV, email, Scholar, ORCID, InspireHEP, GitHub,
+GitLab, Mastodon, Bluesky, RSS) plus the reading shelf, and omits anything unconfigured. The same
+helper (`src/utils/social-links.ts`) builds the footer, so labels and order stay identical.
 
 ---
 
-## 12. Repositories page
-
-Edit `src/data/repositories.yml`:
-
-```yaml
-github_users:
-  - your-github-username
-  - collaborator-username
-
-github_repos:
-  - username/repo-name
-  - username/another-repo
-```
-
-The page renders GitHub user stat cards and repo pins via `github-readme-stats` (image URLs, no API key required).
-
-Themes are configured in `site.ts`:
-
-```typescript
-repositories: {
-  githubUsers: true,
-  githubRepos: true,
-  trophies: true,
-  themeLight: 'default',      // github-readme-stats theme for light mode
-  themeDark: 'dark',          // github-readme-stats theme for dark mode
-  trophyThemeLight: 'flat',   // github-profile-trophy theme for light mode
-  trophyThemeDark: 'gitdimmed', // github-profile-trophy theme for dark mode
-},
-```
-
-Browse available themes at [github-readme-stats themes](https://github.com/anuraghazra/github-readme-stats/blob/master/themes/README.md) and [github-profile-trophy themes](https://github.com/ryo-ma/github-profile-trophy#themes).
-
----
-
-## 13. Announcements
+## 15. Announcements
 
 Create `.md` files in `src/content/announcements/`:
 
@@ -577,11 +770,12 @@ Announcement text here. HTML and Markdown are supported.
 [Link text](https://example.com) works too.
 ```
 
-Announcements appear on the About page (if `site.announcements.enabled: true`) and on the dedicated `/news` page.
+Announcements appear on the homepage (if `site.announcements.enabled: true`). There is no
+standalone news route.
 
 ---
 
-## 14. Dark mode
+## 16. Dark mode
 
 Dark mode is enabled by default (`site.features.darkmode: true`). The initial theme follows the OS preference.
 
@@ -597,34 +791,38 @@ Users can always toggle with the sun/moon button in the navbar.
 
 ### Theme color
 
-Override the primary accent color (used for links, active nav items, buttons, and badges)
-in `site.ts`:
+The built-in palette is warm paper in light mode and restrained ink in dark mode, with a single
+teal accent. Override the accent (used only for links, active navigation, small category
+indicators, selected states, and subtle hover) in `site.ts`:
 
 ```typescript
 theme: {
   default: 'system',
   color: {
-    light: '#b509ac',  // accent color in light mode (any CSS color string)
-    dark: '#2698ba',   // accent color in dark mode
+    light: '#0f766e',  // accent color in light mode (any CSS color string)
+    dark: '#5eead4',   // accent color in dark mode
   },
 },
 ```
 
-Set either value to `'auto'` to keep the built-in default for that mode.
+Set either value to `'auto'` to keep the built-in accent for that mode. `hoverLight` / `hoverDark`
+override the hover shade only.
 
-**Preset palettes:**
+**Preset accents:**
 
-| Name             | `light`   | `dark`    |
-| ---------------- | --------- | --------- |
-| Purple (default) | `#b509ac` | `#2698ba` |
-| Blue             | `#0076df` | `#68c0d9` |
-| Red              | `#ff3636` | `#f29105` |
-| Green            | `#009f06` | `#b7d12a` |
-| Orange           | `#f29105` | `#efcc00` |
+| Name            | `light`   | `dark`    |
+| --------------- | --------- | --------- |
+| Teal (default)  | `#0f766e` | `#5eead4` |
+| Blue            | `#0076df` | `#68c0d9` |
+| Red             | `#ff3636` | `#f29105` |
+| Green           | `#009f06` | `#b7d12a` |
+| Orange          | `#f29105` | `#efcc00` |
+
+Do not use the accent for large background areas — see §24 for the token layer that encodes this.
 
 ---
 
-## 15. Comments (Giscus / Disqus)
+## 17. Comments (Giscus / Disqus)
 
 ### Giscus (GitHub Discussions — recommended)
 
@@ -648,7 +846,13 @@ giscus: {
 },
 ```
 
-Giscus appears on all blog posts. Enable per-project with `giscus_comments: true` in project frontmatter.
+Giscus is opt-in per entry: set `comments: true` in post frontmatter (the essay and technical
+layouts both honour it), and `giscus_comments: true` on a project. Enable the global switch with
+`site.giscus.enabled`.
+
+Recommended defaults (spec §27): **Writing and Projects on**; About, Publications and Notes off.
+The comments script only loads at the bottom of the page, and with `site.giscus.lazyLoad` the
+giscus.app bundle is not requested until the reader clicks.
 
 ### Disqus
 
@@ -664,7 +868,7 @@ Find your shortname in your Disqus admin dashboard → Settings → General → 
 
 ---
 
-## 16. Analytics
+## 18. Analytics
 
 Set any analytics provider in `site.ts` (leave others as empty string `''`):
 
@@ -683,27 +887,7 @@ All analytics scripts are loaded via Partytown (web worker) to avoid blocking th
 
 ---
 
-## 17. Newsletter
-
-Integration with [Loops.so](https://loops.so):
-
-1. Create a form in Loops and copy the form endpoint
-2. Enable in `site.ts`:
-
-```typescript
-features: {
-  newsletter: true,
-},
-newsletter: {
-  endpoint: 'https://app.loops.so/api/newsletter-form/YOUR_ID',
-},
-```
-
-The newsletter form appears in the footer.
-
----
-
-## 18. Cookie consent
+## 19. Cookie consent
 
 Enable GDPR-compliant cookie consent:
 
@@ -717,23 +901,51 @@ The dialog uses [vanilla-cookieconsent](https://github.com/orestbida/cookieconse
 
 ---
 
-## 19. Search
+## 20. Search
 
-Search is enabled by default. It's powered by [Pagefind](https://pagefind.app) (build-time index) with [ninja-keys](https://github.com/ssleptsov/ninja-keys) for the ⌘K command palette UI.
-
-To disable:
+Search is enabled by default: [Pagefind](https://pagefind.app) builds the full-text index at
+`yarn build` time, and [ninja-keys](https://github.com/ssleptsov/ninja-keys) provides the ⌘K
+palette.
 
 ```typescript
 features: {
-  search: false,
+  search: false,   // hide the navbar trigger and the palette
 },
 ```
 
-The search index is rebuilt on every `yarn build` run.
+### What is indexed
+
+- **Writing** (essay + technical posts), **Notes**, **Projects**, **Publications** — every page
+  with a `<main>` element, which `Base.astro` marks with `data-pagefind-body`.
+- **Excluded**: drafts, hidden posts, `noindex` pages (404), the internal token style guide, and
+  the external-redirect stubs. These set `data-pagefind-ignore` on `<body>`, which is Pagefind's
+  page-level switch — `data-pagefind-body` on `<main>` alone is not enough.
+
+### Title index (works for every language)
+
+The palette ships a small local index of Writing / Notes / Project / Publication **titles**,
+tags, categories and authors, embedded in the page markup. It answers while Pagefind is still
+loading, filters instantly for short queries, and works in `yarn dev` where no Pagefind index
+exists.
+
+### Known limitation: short CJK full-text queries
+
+Pagefind cannot segment Chinese without a dictionary, so the `zh-cn` index only matches longer
+character runs. In practice a 2–4 character query such as `漕运` finds nothing through Pagefind.
+The local title index covers that case for titles, tags and categories; searching within the
+*body* of a Chinese essay is not supported by Pagefind 1.5 and is a known V1 limitation (see the
+P06 report). Options if it matters later: a custom CJK tokenizer/field, or an external search
+service.
+
+### Performance
+
+The palette is imported on first open, not with the page, and Pagefind's index is fetched on the
+first query. A page that never searches therefore ships no search JavaScript. The publications
+page hydrates its React filter with `client:idle` (after load, off the critical path).
 
 ---
 
-## 20. Deployment base path
+## 21. Deployment base path
 
 **User/org pages** (`username.github.io`):
 
@@ -753,7 +965,7 @@ ASTRO_BASE=/repo-name
 
 ---
 
-## 21. Enabling / disabling features
+## 22. Enabling / disabling features
 
 All feature flags live in the `features` block of `site.ts`:
 
@@ -766,37 +978,46 @@ features: {
   masonry: true,        // auto masonry layout for projects
   mediumZoom: true,     // click-to-zoom on images
   cookieConsent: false, // GDPR cookie dialog
-  newsletter: false,    // newsletter form in footer
   videoEmbedding: false,// embed video links in bib entries
 },
 ```
 
 ---
 
-## 22. Custom styles
+## 23. Custom styles
 
-All theming is done through CSS custom properties defined in `src/styles/_colors.css`. Override them to change colors, fonts, and spacing site-wide:
+All theming is done through CSS custom properties. The token layer is described in §24; the
+semantic tokens (`--bg`, `--surface`, `--text`, `--text-muted`, `--border`, `--accent`, …) live in
+`src/styles/_colors.css`:
 
 ```css
 :root {
-  --global-theme-color: #b509ac; /* accent color (default: purple) */
-  --global-bg-color: #ffffff;
-  --global-text-color: #000000;
-  /* ... see _colors.css for full list */
+  --accent: #0f766e;        /* teal accent */
+  --bg: #f7f6f2;            /* warm paper */
+  --surface: #ffffff;
+  --text: #202124;
+  /* ... see _colors.css for the full list */
 }
 
 [data-theme='dark'] {
-  --global-theme-color: #b509ac;
-  --global-bg-color: #1a1a1a;
-  --global-text-color: #e0e0e0;
+  --bg: #111315;
+  --surface: #181b1e;
+  --accent: #5eead4;
 }
 ```
 
-The easiest way to change the accent color is via `site.ts` (see §14 — Dark mode → Theme color). For other CSS variable overrides (background, text, borders, fonts, etc.), edit `src/styles/_colors.css` directly.
+Components read the legacy aliases (`--global-*`) that map onto these tokens, so overriding either
+layer works site-wide. The easiest way to change the accent color is via `site.ts` (§15 — Theme
+color); for anything else, edit `src/styles/_colors.css`.
 
 ---
 
-## 23. Footer position
+## 24. Footer position
+
+The footer itself is concise by design: the copyright line plus a link row (RSS, GitHub, Scholar,
+ORCID, email, CV) generated from `site.socials` — entries that are not configured are omitted.
+`site.footer.text` appends optional HTML after the copyright; `site.footer.lastUpdated` and
+`site.footer.impressum` add the extra rows.
 
 Control where and whether the footer appears with `site.footer.position`:
 
@@ -816,3 +1037,64 @@ footer: {
 | `'hidden'` | Footer is not rendered at all                                                             |
 
 When `'sticky'`, the body automatically gains `padding-bottom` to prevent page content from being obscured by the footer. The back-to-top button is also repositioned to sit above it.
+
+---
+
+## 25. Design tokens
+
+The visual system is a token layer, not per-component styling. Tokens are CSS custom properties;
+components consume variables, never literal values.
+
+| File | Owns |
+| --- | --- |
+| `src/styles/_colors.css` | Primitive palette, semantic colors (`--bg`, `--surface`, `--surface-muted`, `--code-bg`, `--text`, `--text-muted`, `--border`, `--accent`, `--accent-hover`, `--accent-soft`, `--on-accent`), callout colors, the legacy `--global-*` aliases, layout constants (`--container-width`, `--navbar-height`) |
+| `src/styles/_typography.css` | Font stacks (`--font-sans`, `--font-serif`, `--font-condensed`, `--font-mono`), type scale (`--text-h1…--text-xs`), leading, tracking, and the base element styles |
+| `src/styles/_article.css` | Long-form reading tokens (`--article-width`, `--article-font-size`, `--article-line-height`, `--article-para-gap`) applied to article bodies |
+| `src/styles/_motion.css` | Durations (`--motion-page`, `--motion-card`, `--motion-fast`), easing (`--ease-standard`), View Transition timing, and the `prefers-reduced-motion` kill-switch |
+| `src/styles/_print.css` | Print / Save-as-PDF rules for the article surface |
+| `src/styles/global.css` | Structural tokens (`--space-*`, `--radius-*`, `--border-width-*`), self-hosted `@font-face` rules, and the existing component/utility classes |
+
+### Theme surfaces
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| `--bg` | `#f7f6f2` (warm paper) | `#111315` |
+| `--surface` | `#ffffff` | `#181b1e` |
+| `--surface-muted` | `#f1efe9` | `#1e2226` |
+| `--text` | `#202124` | `#eceae4` |
+| `--text-muted` | `#697078` | `#a7adb3` |
+| `--border` | `#dcddd8` | `#30353a` |
+| `--accent` | `#0f766e` | `#5eead4` |
+| `--accent-soft` | `#ddedea` | `#163b38` |
+
+Contrast is WCAG AA or better for every text/surface pair in both themes (light: body text 14.9:1,
+muted text 4.6:1, accent on background 5.1:1; dark: all above 8:1).
+
+### Typography
+
+- **UI / navigation** — system sans stack (`Inter, ui-sans-serif, system-ui, …`), so Chinese UI text
+  uses the platform's UI face (`PingFang SC` / `Microsoft YaHei`).
+- **Long-form body** — `"Source Serif 4", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC",
+  "STSong", serif`. V1 ships **no webfont**: Latin falls back to the platform serif and Chinese to
+  the system Songti faces (spec §17 performance policy). Adding `@fontsource/source-serif-4` later
+  is a one-line dependency plus a single `@font-face` block; no other token changes.
+- **Article measure** — `--article-width: 44rem` (roughly 35–45 Chinese characters per line),
+  `18px / 1.9` on desktop and `17px / 1.85` below 768px.
+- **Monospace** — `Source Code Pro` 400 is the only self-hosted file (dates, years, code). The
+  old `Roboto Condensed` face was removed in the P06 pass: it was used by two headings, which now
+  use the UI sans, saving ~21 KB on every article page.
+
+### Motion
+
+Only View Transitions and CSS transitions are allowed: page fade `--motion-page` (180ms), card hover
+`--motion-card` (150ms), micro-interactions `--motion-fast` (120ms), single easing curve
+`--ease-standard`. Hover displacement must not exceed 2px. `prefers-reduced-motion: reduce`
+collapses the duration tokens and disables transitions, animations, smooth scrolling, and View
+Transition animations.
+
+### Token style guide
+
+`/styleguide/` renders every token with its resolved value in both themes. It is internal only:
+`noindex`, excluded from the Pagefind index (`data-pagefind-ignore`), absent from the sitemap, and
+linked from nowhere in the site. It is the fastest way to sanity-check a token change before
+touching a page.

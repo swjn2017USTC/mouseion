@@ -3,7 +3,7 @@ title: Writing Algorithms in Pseudocode
 date: 2025-05-05
 description: Render beautiful pseudocode with LaTeX-style typesetting using pseudocode.js — no images, no screenshots.
 tags: [algorithms, computer-science, formatting]
-categories: [demo]
+category: research
 toc: true
 math: true
 relatedPosts: true

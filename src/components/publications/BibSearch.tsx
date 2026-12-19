@@ -46,6 +46,7 @@ interface Props {
   detailBase?: string;
   /** Parsed coauthors.yml — used to link co-author names to their profiles. */
   coauthors?: CoauthorMap;
+  previewSizes?: Record<string, { width: number; height: number }>;
   /** google_scholar_id → citation count (from citations.yml). */
   citations?: Record<string, number>;
   /** Google Scholar user ID for badge profile links (site.socials.scholar_userid). */
@@ -73,6 +74,7 @@ function PublicationEntry({
   citations = {},
   scholarUserId = '',
   badges,
+  previewSizes = {},
 }: {
   entry: BibEntry;
   maxAuthorLimit?: number;
@@ -86,6 +88,7 @@ function PublicationEntry({
   citations?: Record<string, number>;
   scholarUserId?: string;
   badges?: BadgeConfig;
+  previewSizes?: Record<string, { width: number; height: number }>;
 }) {
   const [abstractOpen, setAbstractOpen] = useState(false);
   const [bibtexOpen, setBibtexOpen] = useState(false);
@@ -167,6 +170,9 @@ function PublicationEntry({
                 src={previewSrc}
                 alt={preview}
                 loading="lazy"
+                decoding="async"
+                width={previewSizes[entry.key]?.width}
+                height={previewSizes[entry.key]?.height}
               />
             )}
           </div>
@@ -459,6 +465,7 @@ export function BibSearch({
   citations = {},
   scholarUserId = '',
   badges,
+  previewSizes = {},
 }: Props) {
   const [query, setQuery] = useState('');
 
@@ -543,6 +550,7 @@ export function BibSearch({
                   citations={citations}
                   scholarUserId={scholarUserId}
                   badges={badges}
+                  previewSizes={previewSizes}
                 />
               ))}
             </ol>

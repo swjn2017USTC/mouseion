@@ -3,7 +3,7 @@ title: Full-Screen Photo Gallery with PhotoSwipe
 date: 2025-05-30
 description: Create tap-to-expand full-screen lightbox galleries with captions — ideal for image-heavy posts and portfolios.
 tags: [images, gallery, visualization]
-categories: [demo]
+category: research
 toc: true
 relatedPosts: true
 gallery: true

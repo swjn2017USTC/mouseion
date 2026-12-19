@@ -1,12 +1,23 @@
 /*
- * as-folio color system
+ * as-folio color tokens
  *
- * CSS custom properties ported 1:1 from al-folio's _variables.scss + _themes.scss.
- * Variable names are preserved exactly so dark mode and component styles
- * remain consistent with the al-folio specification.
+ * Two layers, on purpose:
+ *
+ *   1. Primitives   — named colors (`--color-*`). An optional palette; components should not
+ *                     use these directly.
+ *   2. Semantic     — what a color *means* (`--bg`, `--surface`, `--text`, `--accent`, …).
+ *                     Light and dark themes redefine only this layer.
+ *
+ * Everything the existing components consume (`--global-*`) is mapped onto the semantic layer
+ * at the bottom of this file, so the whole site re-skins from here without touching markup.
+ * The `--user-accent-*` / `--user-hover-*` hooks are emitted by Base.astro from
+ * `site.theme.color` and take precedence over the default teal accent.
+ *
+ * Palette: warm paper in light, restrained ink in dark, a single teal accent used only for
+ * links, active navigation, small category indicators, selected states, and subtle hover.
  */
 
-/* ─── Base color palette ─────────────────────────────────────────────────── */
+/* ─── 1. Primitive palette ───────────────────────────────────────────────── */
 
 :root {
   --color-red: #ff3636;
@@ -33,98 +44,148 @@
   --color-grey-900: #212529;
   --color-white: #ffffff;
   --color-black: #000000;
-  --color-code-bg-light: rgba(181, 9, 172, 0.05);
-  --color-code-bg-dark: #2c3237;
+  /* Warm neutrals used by the paper themes below. */
+  --color-paper: #f7f6f2;
+  --color-paper-soft: #f1efe9;
+  --color-ink: #202124;
+  --color-ink-muted: #697078;
+  --color-rule: #dcddd8;
+  --color-teal: #0f766e;
+  --color-teal-soft: #ddedea;
+  --color-teal-dark: #0b5a54;
+  --color-teal-bright: #5eead4;
 }
 
-/* ─── Light theme (default) ──────────────────────────────────────────────── */
+/* ─── 2. Light theme (default) — warm paper ──────────────────────────────── */
 
 :root {
   color-scheme: light;
 
-  --global-bg-color: var(--color-white);
-  --global-code-bg-color: #f3f4f6;
-  --global-text-color: #1a1a1a;
-  --global-text-color-light: #6c757d;
-  --global-theme-color: var(--user-accent-light, var(--color-purple));
-  --global-hover-color: var(--user-hover-light, var(--color-purple-dark));
-  --global-hover-text-color: var(--color-white);
-  --global-dropdown-hover-bg: var(--color-purple-dark);
-  --global-dropdown-hover-text: var(--color-white);
-  --global-footer-bg-color: var(--color-grey-dark);
-  --global-footer-text-color: var(--color-grey-light);
-  --global-footer-link-color: var(--color-white);
-  --global-distill-app-color: var(--color-grey);
-  --global-divider-color: rgba(0, 0, 0, 0.1);
-  --global-card-bg-color: #f8f9fa;
-  --global-highlight-color: var(--color-red-dark);
-  --global-back-to-top-bg-color: rgba(0, 0, 0, 0.4);
-  --global-back-to-top-text-color: var(--color-white);
-  --global-newsletter-bg-color: var(--color-white);
-  --global-newsletter-text-color: var(--color-black);
+  /* Surfaces */
+  --bg: var(--color-paper);
+  --surface: var(--color-white);
+  --surface-muted: var(--color-paper-soft);
+  --code-bg: #f0eee8;
 
-  /* Callout / alert blocks */
-  --global-tip-block: #42b983;
-  --global-tip-block-bg: #e2f5ec;
-  --global-tip-block-text: #215d42;
-  --global-tip-block-title: #359469;
-  --global-warning-block: #e7c000;
-  --global-warning-block-bg: #fff8d8;
-  --global-warning-block-text: #6b5900;
-  --global-warning-block-title: #b29400;
-  --global-danger-block: #cc0000;
-  --global-danger-block-bg: #ffe0e0;
-  --global-danger-block-text: #660000;
-  --global-danger-block-title: #cc0000;
+  /* Text */
+  --text: var(--color-ink);
+  --text-muted: var(--color-ink-muted);
+
+  /* Lines */
+  --border: var(--color-rule);
+
+  /* Accent — links, active nav, small indicators, selected and hover states only */
+  --accent: var(--color-teal);
+  --accent-hover: var(--color-teal-dark);
+  --accent-soft: var(--color-teal-soft);
+  /* Text/icon color that stays legible on top of `--accent`. */
+  --on-accent: var(--color-white);
+
+  /* Overlays */
+  --overlay: rgba(32, 33, 36, 0.5);
+
+  /* Semantic callouts — deliberately outside the accent system */
+  --tip: #42b983;
+  --tip-bg: #e2f5ec;
+  --tip-text: #215d42;
+  --tip-title: #359469;
+  --warning: #e7c000;
+  --warning-bg: #fff8d8;
+  --warning-text: #6b5900;
+  --warning-title: #b29400;
+  --danger: #cc0000;
+  --danger-bg: #ffe0e0;
+  --danger-text: #660000;
+  --danger-title: #cc0000;
 }
 
-/* ─── Dark theme ─────────────────────────────────────────────────────────── */
+/* ─── 2b. Dark theme — restrained ink ────────────────────────────────────── */
 
 html[data-theme='dark'] {
   color-scheme: dark;
 
-  --global-bg-color: var(--color-grey-dark);
-  --global-code-bg-color: var(--color-code-bg-dark);
-  --global-text-color: var(--color-grey-light);
-  --global-text-color-light: #9e9e9e;
-  --global-theme-color: var(--user-accent-dark, var(--color-cyan));
-  --global-hover-color: var(--user-hover-dark, var(--color-cyan));
-  --global-hover-text-color: var(--color-white);
-  --global-dropdown-hover-bg: rgba(38, 152, 186, 0.12);
-  --global-dropdown-hover-text: var(--global-text-color);
-  --global-footer-bg-color: var(--color-grey-light);
-  --global-footer-text-color: var(--color-grey-dark);
-  --global-footer-link-color: var(--color-black);
-  --global-distill-app-color: var(--color-grey-light);
-  --global-divider-color: #424246;
-  --global-card-bg-color: var(--color-grey-900);
-  --global-back-to-top-bg-color: rgba(255, 255, 255, 0.5);
-  --global-back-to-top-text-color: var(--color-black);
-  --global-newsletter-bg-color: var(--color-grey-light);
-  --global-newsletter-text-color: var(--color-grey-dark);
+  --bg: #111315;
+  --surface: #181b1e;
+  --surface-muted: #1e2226;
+  --code-bg: #1e2226;
 
-  /* Callout / alert blocks — inverted */
-  --global-tip-block: #42b983;
-  --global-tip-block-bg: #215d42;
-  --global-tip-block-text: #beffe2;
-  --global-tip-block-title: #e2f5ec;
-  --global-warning-block: #e7c000;
-  --global-warning-block-bg: #6b5900;
-  --global-warning-block-text: #fff2af;
-  --global-warning-block-title: #fff8d8;
-  --global-danger-block: #cc0000;
-  --global-danger-block-bg: #660000;
-  --global-danger-block-text: #ffb9b9;
-  --global-danger-block-title: #ffe0e0;
+  --text: #eceae4;
+  --text-muted: #a7adb3;
+
+  --border: #30353a;
+
+  --accent: var(--color-teal-bright);
+  --accent-hover: #8cf3e2;
+  --accent-soft: #163b38;
+  --on-accent: #08302c;
+
+  --overlay: rgba(0, 0, 0, 0.6);
+
+  /* Callouts — inverted for dark surfaces */
+  --tip: #42b983;
+  --tip-bg: #215d42;
+  --tip-text: #beffe2;
+  --tip-title: #e2f5ec;
+  --warning: #e7c000;
+  --warning-bg: #6b5900;
+  --warning-text: #fff2af;
+  --warning-title: #fff8d8;
+  --danger: #cc0000;
+  --danger-bg: #660000;
+  --danger-text: #ffb9b9;
+  --danger-title: #ffe0e0;
 }
 
-/* ─── Layout constants ───────────────────────────────────────────────────── */
+/* ─── 3. Legacy aliases consumed by existing components ──────────────────── */
+
+:root {
+  --global-bg-color: var(--bg);
+  --global-code-bg-color: var(--code-bg);
+  --global-text-color: var(--text);
+  --global-text-color-light: var(--text-muted);
+  --global-theme-color: var(--user-accent-light, var(--accent));
+  --global-hover-color: var(--user-hover-light, var(--accent-hover));
+  --global-hover-text-color: var(--on-accent);
+  --global-dropdown-hover-bg: var(--accent-soft);
+  --global-dropdown-hover-text: var(--text);
+  --global-footer-bg-color: var(--surface-muted);
+  --global-footer-text-color: var(--text-muted);
+  --global-footer-link-color: var(--accent);
+  --global-distill-app-color: var(--text-muted);
+  --global-divider-color: var(--border);
+  --global-card-bg-color: var(--surface);
+  --global-highlight-color: var(--color-red-dark);
+  --global-back-to-top-bg-color: var(--surface);
+  --global-back-to-top-text-color: var(--text);
+
+  --global-tip-block: var(--tip);
+  --global-tip-block-bg: var(--tip-bg);
+  --global-tip-block-text: var(--tip-text);
+  --global-tip-block-title: var(--tip-title);
+  --global-warning-block: var(--warning);
+  --global-warning-block-bg: var(--warning-bg);
+  --global-warning-block-text: var(--warning-text);
+  --global-warning-block-title: var(--warning-title);
+  --global-danger-block: var(--danger);
+  --global-danger-block-bg: var(--danger-bg);
+  --global-danger-block-text: var(--danger-text);
+  --global-danger-block-title: var(--danger-title);
+}
+
+html[data-theme='dark'] {
+  --global-theme-color: var(--user-accent-dark, var(--accent));
+  --global-hover-color: var(--user-hover-dark, var(--accent-hover));
+}
+
+/* ─── 4. Layout constants ────────────────────────────────────────────────── */
 
 :root {
   --navbar-height: 57px;
+  /* Width of the centred page chrome (al-folio's 930px container). */
+  --container-width: 930px;
 }
 
-/* ─── Utility classes ────────────────────────────────────────────────────── */
+/* ─── 5. Theme-only helpers ──────────────────────────────────────────────── */
 
 .only-light {
   display: block;

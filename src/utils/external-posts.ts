@@ -1,7 +1,7 @@
 /**
  * External posts loader for as-folio.
  *
- * Fetches external post sources defined in `site.blog.externalSources` at build time.
+ * Fetches external post sources defined in `site.writing.externalSources` at build time.
  * Supports both RSS feed URLs and manual post lists.
  */
 
@@ -14,7 +14,7 @@ export interface ExternalPost {
   description?: string;
   source: string;
   tags: string[];
-  categories: string[];
+  category?: string;
   /** Always true so blog listing can distinguish external from local posts */
   external: true;
 }
@@ -27,7 +27,7 @@ function parseRssFeed(
   xml: string,
   sourceName: string,
   tags: string[],
-  categories: string[],
+  category: string | undefined,
 ): ExternalPost[] {
   const posts: ExternalPost[] = [];
 
@@ -80,7 +80,7 @@ function parseRssFeed(
       description,
       source: sourceName,
       tags,
-      categories,
+      category,
       external: true,
     });
   }
@@ -89,19 +89,19 @@ function parseRssFeed(
 }
 
 /**
- * Fetch all external post sources configured in `site.blog.externalSources`.
+ * Fetch all external post sources configured in `site.writing.externalSources`.
  * Returns an empty array if no sources are configured.
  * Errors fetching individual sources are silently swallowed (the build should not fail).
  */
 export async function fetchExternalPosts(): Promise<ExternalPost[]> {
-  const sources = site.blog.externalSources;
+  const sources = site.writing.externalSources;
   if (!sources || sources.length === 0) return [];
 
   const results: ExternalPost[] = [];
 
   for (const src of sources) {
     const tags = src.tags ?? [];
-    const categories = src.categories ?? [];
+    const category = src.category;
 
     // Manual post list
     if (src.posts && src.posts.length > 0) {
@@ -112,7 +112,7 @@ export async function fetchExternalPosts(): Promise<ExternalPost[]> {
           publishedDate: new Date(p.publishedDate),
           source: src.name,
           tags,
-          categories,
+          category,
           external: true,
         });
       }
@@ -127,7 +127,7 @@ export async function fetchExternalPosts(): Promise<ExternalPost[]> {
         });
         if (res.ok) {
           const xml = await res.text();
-          const fetched = parseRssFeed(xml, src.name, tags, categories);
+          const fetched = parseRssFeed(xml, src.name, tags, category);
           results.push(...fetched);
         }
       } catch {

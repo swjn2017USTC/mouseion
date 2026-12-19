@@ -1,12 +1,14 @@
 ---
 import { site } from '@config/site';
+import { labeledProfileLinks } from '@utils/social-links';
+
+/**
+ * Concise footer: copyright, then a short row of links (RSS, GitHub, Scholar, ORCID, email, CV)
+ * built from `site.socials` — no platform credits, no extra rows.
+ */
 
 const year = new Date().getFullYear();
-const lastUpdated = new Date().toLocaleDateString('en-US', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-});
+const links = labeledProfileLinks();
 
 const isSticky = site.footer.position === 'sticky';
 const footerStyle = [
@@ -15,25 +17,46 @@ const footerStyle = [
   'padding: 1rem 0;',
   isSticky ? 'position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;' : 'margin-top: auto;',
 ].join(' ');
+
+const lastUpdated = new Date().toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
 ---
 
 <footer style={footerStyle}>
-  <div class="page-container text-center text-sm">
-    <p>
+  <div class="page-container footer-inner">
+    <p class="footer-copy">
       &copy; {year}
-      {site.author.name}.
+      {site.author.name}
       {site.footer.text && <span set:html={site.footer.text} />}
-      {site.footer.lastUpdated && <span class="ml-2">Last updated: {lastUpdated}.</span>}
     </p>
+
+    {
+      links.length > 0 && (
+        <ul class="footer-links">
+          {links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                target={link.external ? '_blank' : undefined}
+                rel={link.external ? 'noopener noreferrer' : undefined}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    {site.footer.lastUpdated && <p class="footer-updated">Last updated: {lastUpdated}</p>}
+
     {
       site.footer.impressum && (
-        <p class="mt-1">
-          <a
-            href={site.footer.impressum}
-            style="color: var(--global-footer-link-color); text-decoration: none;"
-          >
-            Legal Notice
-          </a>
+        <p class="footer-updated">
+          <a href={site.footer.impressum}>Legal Notice</a>
         </p>
       )
     }
@@ -41,12 +64,45 @@ const footerStyle = [
 </footer>
 
 <style>
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-md);
+  }
+
+  .footer-copy {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-md);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+  }
+
+  .footer-updated {
+    margin: 0;
+    font-size: var(--text-xs);
+    opacity: 0.8;
+  }
+
   footer a {
     color: var(--global-footer-link-color);
+    transition: opacity var(--motion-fast) var(--ease-standard);
   }
 
   footer a:hover {
-    color: var(--global-footer-text-color);
-    text-decoration: underline;
+    opacity: 0.75;
+    text-decoration: none;
   }
 </style>

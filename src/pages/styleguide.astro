@@ -1,0 +1,460 @@
+---
+import { site } from '@config/site';
+import Base from '@layouts/Base.astro';
+
+/**
+ * Internal token style guide.
+ *
+ * Not part of the site's information architecture: it is `noindex`, excluded from
+ * `data-pagefind-body` indexing, absent from the sitemap, and linked from nowhere. It exists so
+ * the P02 token layer can be checked in light/dark and desktop/mobile without restyling pages,
+ * and so later phases (P03–P05) have one place to read the tokens from.
+ *
+ * Every value rendered here is read from CSS custom properties — nothing is hardcoded.
+ */
+
+const surfaceTokens = [
+  '--bg',
+  '--surface',
+  '--surface-muted',
+  '--code-bg',
+  '--border',
+  '--text',
+  '--text-muted',
+  '--accent',
+  '--accent-hover',
+  '--accent-soft',
+  '--on-accent',
+];
+
+const typeTokens = [
+  '--text-h1',
+  '--text-h2',
+  '--text-h3',
+  '--text-lg',
+  '--text-base',
+  '--text-sm',
+  '--text-xs',
+];
+
+const spaceTokens = [
+  '--space-2xs',
+  '--space-xs',
+  '--space-sm',
+  '--space-md',
+  '--space-lg',
+  '--space-xl',
+  '--space-2xl',
+];
+
+const radiusTokens = ['--radius-sm', '--radius-md', '--radius-lg'];
+
+const motionTokens = ['--motion-page', '--motion-card', '--motion-fast', '--ease-standard'];
+
+const widthTokens = ['--container-width', '--article-width', '--navbar-height'];
+---
+
+<Base title="Token style guide" description="Internal design-token verification page" noindex>
+  <div class="sg" data-pagefind-ignore>
+    <header class="sg-header">
+      <h1>Design tokens</h1>
+      <p class="sg-note">
+        Internal verification page for the P02 token layer. Toggle the theme and resize the
+        viewport; every swatch and sample below reads a CSS custom property, never a literal value.
+      </p>
+    </header>
+
+    <section class="sg-section">
+      <h2>Surfaces, text, accent</h2>
+      <ul class="sg-grid">
+        {
+          surfaceTokens.map((token) => (
+            <li class="sg-swatch">
+              <span class="sg-chip" style={`background: var(${token});`} aria-hidden="true" />
+              <code>{token}</code>
+              <span class="sg-value" data-token={token} />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="sg-section">
+      <h2>Type</h2>
+
+      <div class="sg-block">
+        <p class="sg-label">--font-sans</p>
+        <p class="sg-sans">
+          Scientist, builder, reader — research notes and navigation labels use the UI sans stack.
+        </p>
+      </div>
+
+      <div class="sg-block">
+        <p class="sg-label">--font-serif (long-form, English)</p>
+        <p class="sg-serif">
+          The point of the site is the reading. A narrow measure, a serif body, and generous
+          leading: sentences that survive long enough to be re-read.
+        </p>
+      </div>
+
+      <div class="sg-block">
+        <p class="sg-label">--font-serif (long-form, 中文)</p>
+        <p class="sg-serif" lang="zh-CN">
+          排版问题很少出现在纯中文或纯英文的段落里，而是出现在两者交界的地方。行高、标点与字体回退必须同时成立。
+        </p>
+      </div>
+
+      <div class="sg-block">
+        <p class="sg-label">Type scale</p>
+        <ul class="sg-scale">
+          {
+            typeTokens.map((token) => (
+              <li>
+                <code>{token}</code>
+                <span data-token={token} />
+                <span class="sg-scale-sample" style={`font-size: var(${token});`}>
+                  Reading slowly
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="sg-block">
+        <p class="sg-label">--font-mono</p>
+        <p class="sg-mono">const stance = 'quiet, precise, editorial';</p>
+      </div>
+    </section>
+
+    <section class="sg-section">
+      <h2>Spacing</h2>
+      <ul class="sg-spacers">
+        {
+          spaceTokens.map((token) => (
+            <li>
+              <code>{token}</code>
+              <span class="sg-bar" style={`width: var(${token});`} aria-hidden="true" />
+              <span class="sg-value" data-token={token} />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="sg-section">
+      <h2>Radii and borders</h2>
+      <ul class="sg-radii">
+        {
+          radiusTokens.map((token) => (
+            <li class="sg-radius-box" style={`border-radius: var(${token});`}>
+              <code>{token}</code>
+            </li>
+          ))
+        }
+        <li class="sg-accent-border">
+          <code>--border-width-accent</code>
+        </li>
+      </ul>
+    </section>
+
+    <section class="sg-section">
+      <h2>Article measure</h2>
+      <div class="sg-measure">
+        <p class="sg-serif">
+          A 44rem measure keeps the long-form column at roughly 35–45 Chinese characters per line.
+          Block elements inside an article body (tables, code, display math) are allowed to exceed
+          it, which is why the measure lives on the text container instead of the page.
+        </p>
+        <p class="sg-value" data-token="--article-width" data-measure></p>
+      </div>
+    </section>
+
+    <section class="sg-section">
+      <h2>Motion</h2>
+      <ul class="sg-motion">
+        {
+          motionTokens.map((token) => (
+            <li>
+              <code>{token}</code>
+              <span class="sg-value" data-token={token} />
+            </li>
+          ))
+        }
+      </ul>
+      <a class="sg-hover-target" href={`${site.base}/styleguide/`}>
+        Hover me — color and shadow use the motion tokens
+      </a>
+      <p class="sg-note">
+        Under <code>prefers-reduced-motion: reduce</code> the tokens collapse to 0.01ms and all transitions/animations
+        are disabled.
+      </p>
+    </section>
+
+    <section class="sg-section">
+      <h2>Interactive samples</h2>
+      <p>
+        <a href={`${site.base}/styleguide/`}>Accent link</a> ·
+        <span class="sg-badge">badge</span> · selected text below
+      </p>
+      <p>Select this sentence to check the <code>::selection</code> color.</p>
+    </section>
+
+    <section class="sg-section">
+      <h2>Width tokens</h2>
+      <ul class="sg-motion">
+        {
+          widthTokens.map((token) => (
+            <li>
+              <code>{token}</code>
+              <span class="sg-value" data-token={token} />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<script>
+  // Print each token's resolved value next to its name, so the page is a readable report
+  // rather than something that has to be inspected by eye.
+  function reportTokens() {
+    const styles = getComputedStyle(document.documentElement);
+    document.querySelectorAll<HTMLElement>('[data-token]').forEach((el) => {
+      const value = styles.getPropertyValue(el.dataset.token ?? '').trim();
+      el.textContent = value;
+    });
+    const measure = document.querySelector<HTMLElement>('[data-measure]');
+    const article = document.querySelector<HTMLElement>('.sg-measure .sg-serif');
+    if (measure && article) {
+      measure.textContent = `${measure.textContent} · rendered ${Math.round(article.getBoundingClientRect().width)}px`;
+    }
+  }
+
+  reportTokens();
+  document.addEventListener('astro:page-load', reportTokens);
+</script>
+
+<style>
+  .sg {
+    max-width: var(--container-width);
+    margin-inline: auto;
+    padding: var(--space-xl) var(--space-md) var(--space-2xl);
+    font-family: var(--font-sans);
+    color: var(--global-text-color);
+  }
+
+  .sg-header h1 {
+    font-size: var(--text-h2);
+    margin-bottom: var(--space-xs);
+  }
+
+  .sg-note {
+    color: var(--global-text-color-light);
+    font-size: var(--text-sm);
+  }
+
+  .sg-section {
+    margin-top: var(--space-xl);
+    padding-top: var(--space-md);
+    border-top: var(--border-width-hairline) solid var(--global-divider-color);
+  }
+
+  .sg-section h2 {
+    font-size: var(--text-lg);
+    margin-bottom: var(--space-md);
+  }
+
+  .sg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--space-md);
+    list-style: none;
+    padding: 0;
+  }
+
+  .sg-swatch {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    font-size: var(--text-xs);
+  }
+
+  .sg-chip {
+    display: block;
+    height: 48px;
+    border-radius: var(--radius-md);
+    border: var(--border-width-hairline) solid var(--global-divider-color);
+  }
+
+  .sg-value {
+    color: var(--global-text-color-light);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .sg-block {
+    margin-bottom: var(--space-lg);
+  }
+
+  .sg-label {
+    color: var(--global-text-color-light);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    margin-bottom: var(--space-2xs);
+  }
+
+  .sg-sans {
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+  }
+
+  .sg-serif {
+    font-family: var(--font-serif);
+    font-size: var(--article-font-size);
+    line-height: var(--article-line-height);
+    max-width: var(--article-width);
+  }
+
+  .sg-mono {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .sg-scale {
+    list-style: none;
+    padding: 0;
+  }
+
+  .sg-scale li {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-sm);
+    padding: var(--space-2xs) 0;
+    border-bottom: var(--border-width-hairline) solid var(--global-divider-color);
+  }
+
+  .sg-scale code {
+    flex: 0 0 8rem;
+    font-size: var(--text-xs);
+  }
+
+  .sg-scale .sg-value {
+    flex: 0 0 9rem;
+  }
+
+  .sg-scale-sample {
+    font-family: var(--font-serif);
+  }
+
+  /* Narrow screens: let the token/value columns share a line and wrap the sample below. */
+  @media (max-width: 640px) {
+    .sg-scale li {
+      flex-wrap: wrap;
+    }
+
+    .sg-scale code,
+    .sg-scale .sg-value {
+      flex: 0 1 auto;
+    }
+
+    .sg-scale-sample {
+      flex: 1 1 100%;
+    }
+  }
+
+  .sg-spacers {
+    list-style: none;
+    padding: 0;
+  }
+
+  .sg-spacers li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-2xs) 0;
+  }
+
+  .sg-spacers code {
+    flex: 0 0 8rem;
+    font-size: var(--text-xs);
+  }
+
+  .sg-bar {
+    display: inline-block;
+    height: 10px;
+    background: var(--accent-soft);
+    border-left: var(--border-width-accent) solid var(--accent);
+  }
+
+  .sg-radii {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+    list-style: none;
+    padding: 0;
+  }
+
+  .sg-radius-box,
+  .sg-accent-border {
+    padding: var(--space-md);
+    background: var(--global-card-bg-color);
+    border: var(--border-width-hairline) solid var(--global-divider-color);
+    font-size: var(--text-xs);
+  }
+
+  .sg-accent-border {
+    border-left: var(--border-width-accent) solid var(--global-theme-color);
+    border-radius: 0;
+  }
+
+  .sg-measure {
+    padding: var(--space-md);
+    background: var(--global-card-bg-color);
+    border: var(--border-width-hairline) solid var(--global-divider-color);
+    border-radius: var(--radius-md);
+  }
+
+  .sg-motion {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+  }
+
+  .sg-motion li {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--text-xs);
+  }
+
+  .sg-hover-target {
+    display: inline-block;
+    margin-top: var(--space-md);
+    padding: var(--space-xs) var(--space-md);
+    border: var(--border-width-hairline) solid var(--global-theme-color);
+    border-radius: var(--radius-md);
+    color: var(--global-theme-color);
+    transition:
+      background var(--motion-card) var(--ease-standard),
+      color var(--motion-card) var(--ease-standard),
+      box-shadow var(--motion-card) var(--ease-standard);
+  }
+
+  .sg-hover-target:hover {
+    background: var(--global-theme-color);
+    color: var(--on-accent);
+    box-shadow: 0 2px 8px var(--accent-soft);
+  }
+
+  .sg-badge {
+    display: inline-block;
+    padding: 0.1em 0.5em;
+    border-radius: var(--radius-sm);
+    background: var(--global-theme-color);
+    color: var(--on-accent);
+    font-size: var(--text-xs);
+  }
+</style>

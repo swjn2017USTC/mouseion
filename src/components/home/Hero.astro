@@ -1,0 +1,127 @@
+---
+import ProfilePhoto from '@components/about/ProfilePhoto.astro';
+import SocialLinks from '@components/SocialLinks.astro';
+import { site } from '@config/site';
+
+/**
+ * Homepage hero: name, the two taglines, one sentence, the three calls to action, and the
+ * social row. Deliberately textual — no photo, no background media, no animation.
+ */
+const { taglines, tagline, cta, showPhoto } = site.home;
+
+const name = site.author.name;
+---
+
+<section class="hero">
+  <div class="hero-text">
+    <h1 class="hero-name">{name}</h1>
+
+    <p class="hero-taglines">
+      {taglines.map((line) => <span class="hero-tagline-line">{line}</span>)}
+    </p>
+
+    <p class="hero-tagline">{tagline}</p>
+  </div>
+
+  {showPhoto && <ProfilePhoto align="right" />}
+
+  <ul class="hero-cta">
+    {
+      cta.map((item) => (
+        <li>
+          <a class="hero-cta-link" href={`${site.base}${item.href}`}>
+            {item.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="hero-socials">
+    <SocialLinks size={18} />
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding: var(--space-2xl) 0 var(--space-xl);
+  }
+
+  .hero-name {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 4.5vw, 2.9rem);
+    font-weight: var(--weight-bold);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 0 0 var(--space-md);
+  }
+
+  .hero-taglines {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    font-family: var(--font-sans);
+    font-size: var(--text-lg);
+    color: var(--global-text-color);
+    margin: 0;
+  }
+
+  .hero-tagline {
+    font-family: var(--font-serif);
+    font-size: var(--text-base);
+    color: var(--global-text-color-light);
+    max-width: var(--article-width);
+    margin: var(--space-md) 0 0;
+  }
+
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    list-style: none;
+    padding: 0;
+    margin: var(--space-lg) 0 0;
+  }
+
+  .hero-cta-link {
+    display: inline-block;
+    padding: 0.4rem 0.9rem;
+    border: var(--border-width-hairline) solid var(--global-divider-color);
+    border-radius: var(--radius-md);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    color: var(--global-text-color);
+    transition:
+      border-color var(--motion-fast) var(--ease-standard),
+      color var(--motion-fast) var(--ease-standard);
+  }
+
+  .hero-cta-link:hover {
+    border-color: var(--global-theme-color);
+    color: var(--global-theme-color);
+  }
+
+  .hero-socials {
+    margin-top: var(--space-lg);
+  }
+
+  /* Social icons inherit the muted tone in the hero, brightening on hover. */
+  .hero-socials :global(.social-link) {
+    color: var(--global-text-color-light) !important;
+    transition: color var(--motion-fast) var(--ease-standard);
+  }
+
+  .hero-socials :global(.social-link:hover) {
+    color: var(--global-theme-color) !important;
+  }
+
+  @media (max-width: 640px) {
+    .hero {
+      padding-top: var(--space-xl);
+    }
+
+    .hero-taglines {
+      font-size: var(--text-base);
+    }
+  }
+</style>

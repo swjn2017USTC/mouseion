@@ -51,20 +51,20 @@ const { title, subtitle, location, dates, highlights = [], url } = Astro.props;
     <div class="col-xs-10 col-sm-10 col-md-10 mt-md-0 mt-2">
       {
         url ? (
-          <h6 class="title font-weight-bold ml-md-4 ml-1">
+          <h3 class="title font-weight-bold ml-md-4 ml-1">
             <a href={url} target="_blank" rel="noopener noreferrer">
               {title}
             </a>
-          </h6>
+          </h3>
         ) : (
-          <h6 class="title font-weight-bold ml-md-4 ml-1">{title}</h6>
+          <h3 class="title font-weight-bold ml-md-4 ml-1">{title}</h3>
         )
       }
       {
         subtitle && (
-          <h6 class="ml-md-4 ml-1" style="font-size: 0.95rem;">
+          <p class="ml-md-4 ml-1" style="font-size: 0.95rem;">
             {subtitle}
-          </h6>
+          </p>
         )
       }
       {

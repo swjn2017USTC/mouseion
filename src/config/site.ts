@@ -117,20 +117,12 @@ export const site = {
      * `href` values are relative to the site root (base is prepended automatically).
      */
     items: [
-      { label: 'about', href: '/' },
-      { label: 'blog', href: '/blog/' },
-      { label: 'publications', href: '/publications/' },
-      { label: 'projects', href: '/projects/' },
-      { label: 'repositories', href: '/repositories/' },
-      { label: 'cv', href: '/cv/' },
-      {
-        label: 'more',
-        children: [
-          { label: 'teaching', href: '/teaching/' },
-          { label: 'people', href: '/people/' },
-          { label: 'books', href: '/books/' },
-        ],
-      },
+      { label: 'Home', href: '/' },
+      { label: 'Writing', href: '/writing/' },
+      { label: 'Research', href: '/research/' },
+      { label: 'Projects', href: '/projects/' },
+      { label: 'Notes', href: '/notes/' },
+      { label: 'About', href: '/about/' },
     ] as NavItem[],
   },
 
@@ -138,11 +130,10 @@ export const site = {
 
   footer: {
     /**
-     * Text shown in footer. HTML is supported.
-     * Leave empty string to hide.
+     * Text shown in footer, after the copyright line. HTML is supported.
+     * Leave empty string for a concise footer (© YEAR NAME · RSS · GitHub · Scholar).
      */
-    text: `Powered by <a href="https://github.com/dadangnh/as-folio" target="_blank" rel="noopener noreferrer">as-folio</a>.
-      Hosted by <a href="https://pages.github.com/" target="_blank" rel="noopener noreferrer">GitHub Pages</a>.`,
+    text: '' as string,
     /** Show "Last updated" timestamp in footer. */
     lastUpdated: false,
     /** Path to impressum/legal page (EU GDPR). Leave undefined to hide. */
@@ -169,21 +160,21 @@ export const site = {
     pdfPath: '/assets/pdf/example_pdf.pdf',
   },
 
-  // ─── Blog ──────────────────────────────────────────────────────────────────
+  // ─── Writing ───────────────────────────────────────────────────────────────
 
-  blog: {
-    /** Name shown in the blog page heading. */
-    name: 'as-folio',
-    description: 'A simple, clean, and responsive Astro template for academics.',
+  writing: {
+    /** Name shown in the Writing page heading. */
+    name: 'Writing',
+    description:
+      'Long-form essays, research notes, reading reflections, and occasional notes on life.',
     /** Number of posts per page. */
     postsPerPage: 5,
     /**
-     * Tags shown as badges on the blog listing page header.
-     * Users can click them to filter posts by tag.
+     * Tags shown as badges on the Writing listing page header.
+     * Users can click them to filter posts by tag. Categories are not configured
+     * here — they are the fixed vocabulary in `src/config/writing.ts`.
      */
     displayTags: ['formatting', 'images', 'links', 'math', 'code', 'blockquotes'],
-    /** Categories shown as badges on the blog listing page header. */
-    displayCategories: [] as string[],
     /**
      * External post sources (fetched at build time).
      * Each entry is either an RSS feed URL or a list of individual post objects.
@@ -192,36 +183,133 @@ export const site = {
       name: string;
       rssUrl?: string;
       posts?: Array<{ url: string; publishedDate: string }>;
-      categories?: string[];
+      /** Category applied to every post from this source. */
+      category?: string;
       tags?: string[];
     }>,
     /** Average reading speed (words per minute) used for reading-time estimates. */
     wordsPerMinute: 200 as number,
-    /** Message shown on the blog listing page when no posts exist. */
+    /** Message shown on the Writing listing page when no posts exist. */
     emptyMessage: 'No posts yet. Check back soon!',
+
+    /**
+     * Labels for the Writing surfaces — listing filters, article header, article footer,
+     * and the table of contents. All are user-visible, so they live here rather than in
+     * components.
+     */
+    labels: {
+      /** Filter chip for the unfiltered Writing list. */
+      all: 'All',
+      /** Sidebar table-of-contents heading. */
+      tableOfContents: 'Contents',
+      /** Prefix before `lastmod` in an article header. */
+      updated: 'Updated',
+      /** Prefix before the series name in the series navigation. */
+      series: 'Series',
+      /** Heading above the related-writing list. */
+      related: 'Related writing',
+      /** Label for the link to the older post. */
+      previous: 'Previous',
+      /** Label for the link to the newer post. */
+      next: 'Next',
+      /** Heading above the tag list at the end of an article. */
+      tags: 'Tags',
+      /** Unit shown after the reading-time estimate, e.g. `12 min read`. */
+      readingTime: 'min read',
+    },
   },
 
-  // ─── About page sections ──────────────────────────────────────────────────
+  // ─── Homepage ─────────────────────────────────────────────────────────────
+  //
+  // All homepage copy lives here: the hero, the identity grid, section headings, link
+  // labels, and the "now" lines. The homepage renders content collections and BibTeX
+  // entries, but never embeds a user-visible string of its own.
+
+  home: {
+    /** Hero taglines — one short line each, rendered as a stacked block under the name. */
+    taglines: [
+      'Computational biology · Spatial omics · AI-assisted research',
+      'History · Philosophy · Political Economy',
+    ],
+    /** One sentence under the taglines. Not a corporate slogan. */
+    tagline: 'Science, tools, histories, and notes from an unfinished education.',
+    /** Hero calls to action — keep to two or three. */
+    cta: [
+      { label: 'Research', href: '/research/' },
+      { label: 'Writing', href: '/writing/' },
+      { label: 'Projects', href: '/projects/' },
+    ] as NavLeaf[],
+    /** Show the profile photo in the hero. Off by default: the hero stays textual and quiet. */
+    showPhoto: false,
+
+    /** The three identities, in display order. */
+    identities: [
+      {
+        label: 'Scientist',
+        items: ['spatial omics', 'bioinformatics', 'computational biology'],
+      },
+      {
+        label: 'Builder',
+        items: ['AI-assisted workflows', 'research tooling', 'open source'],
+      },
+      {
+        label: 'Reader & Writer',
+        items: ['history', 'philosophy', 'political economy'],
+      },
+    ],
+
+    /** How many entries each homepage list shows. */
+    limits: {
+      /** Latest Writing entries. */
+      writing: 3,
+      /** Selected research entries (from `selected = {true}` in papers.bib). */
+      research: 4,
+      /** Selected projects. */
+      projects: 2,
+      /** Books currently being read. */
+      reading: 4,
+    },
+
+    /** Section headings and shared labels used across the homepage sections. */
+    sections: {
+      /** Heading above the identity grid. */
+      identities: 'Three identities',
+      /** Heading above the latest writing list. */
+      writing: 'Latest writing',
+      /** Heading above the selected research list. */
+      research: 'Selected research',
+      /** Heading above the selected projects grid. */
+      projects: 'Selected projects',
+      /** Heading above the now / reading block. */
+      now: 'Now',
+      /** Shared "view all" link label. */
+      viewAll: 'View all',
+      /** Label preceding the current threads of thought. */
+      thinking: 'Currently thinking about',
+      /** Label preceding the books currently being read. */
+      reading: 'Reading',
+    },
+
+    /** Current threads of thought — one sentence each, shown in the Now section. */
+    thinking: [
+      'How institutions actually move information, and where the record goes quiet.',
+      'Whether a paper is the right unit for a research programme.',
+    ],
+  },
+
+  // ─── Announcements ────────────────────────────────────────────────────────
+  //
+  // The `announcements` collection remains available, but no longer renders on the homepage
+  // (the Now section replaced it). Its fate — rename to `now`, or drop it — is a P07 content
+  // decision; see docs/IMPLEMENTATION_PLAN.md.
 
   announcements: {
-    /** Show news/announcements section on the about page. */
+    /** Show the announcements section on the homepage. */
     enabled: true,
     /** Enable vertical scroll if more than 3 items. */
     scrollable: true,
     /** Max news items to show (undefined = show all). */
     limit: 5 as number | undefined,
-  },
-
-  latestPosts: {
-    /** Show latest blog posts section on the about page. */
-    enabled: true,
-    scrollable: true,
-    limit: 3 as number | undefined,
-  },
-
-  selectedPapers: {
-    /** Show selected publications section on the about page. */
-    enabled: true,
   },
 
   // ─── Features ─────────────────────────────────────────────────────────────
@@ -244,8 +332,6 @@ export const site = {
     tooltips: false,
     /** Enable GDPR-compliant cookie consent dialog. */
     cookieConsent: false,
-    /** Enable newsletter subscription form. */
-    newsletter: false,
     /**
      * Enable video embedding for BibTeX entries.
      * If false, video links open in a new tab instead.
@@ -311,40 +397,26 @@ export const site = {
     enabled: true,
     /** Default OG image path (in public/). */
     image: '' as string,
-  },
-
-  // ─── Newsletter ───────────────────────────────────────────────────────────
-
-  newsletter: {
-    /** Loops.so form endpoint. */
-    endpoint: '' as string,
-  },
-
-  // ─── Teaching page ────────────────────────────────────────────────────────
-
-  teaching: {
-    /**
-     * Google Calendar ID for the "Upcoming Events" section.
-     * Set to a calendar address like 'user@gmail.com' to show the embed.
-     * Leave empty string to hide the calendar section entirely.
-     */
-    calendarId: 'test@gmail.com' as string,
-    /** Timezone for the Google Calendar embed (e.g., 'America/New_York'). */
-    timezone: 'America/New_York' as string,
+    /** `og:locale` — `language_TERRITORY`, e.g. `en_US` or `zh_CN`. */
+    locale: 'en_US' as string,
   },
 
   // ─── Publications ─────────────────────────────────────────────────────────
 
   publications: {
     /**
-     * Show badges for individual publication entries.
-     * Can be disabled globally here; also toggleable per entry in BibTeX.
+     * Third-party metric badges (Altmetric, Dimensions, Google Scholar, InspireHEP).
+     *
+     * Off by default: they load remote images and inject third-party scripts, and a list of
+     * coloured badges reads as a dashboard rather than a bibliography. The site shows the
+     * Scholar citation count as plain text instead. Turn an individual badge back on here if
+     * the noise is worth it; individual entries can also opt in from BibTeX.
      */
     badges: {
-      altmetric: true,
-      dimensions: true,
-      googleScholar: true,
-      inspirehep: true,
+      altmetric: false,
+      dimensions: false,
+      googleScholar: false,
+      inspirehep: false,
     },
     /**
      * Max number of authors shown before "and N more..." link.
@@ -373,25 +445,6 @@ export const site = {
     },
   },
 
-  // ─── Repositories ────────────────────────────────────────────────────────
-
-  repositories: {
-    /** Show GitHub user stats cards. */
-    githubUsers: true,
-    /** Show GitHub repository pin cards. */
-    githubRepos: true,
-    /** Show GitHub trophy stats (repo_trophies). Disabled by default — the service has known reliability issues. */
-    trophies: false,
-    /** Theme for light mode (from github-readme-stats themes). */
-    themeLight: 'default' as string,
-    /** Theme for dark mode. */
-    themeDark: 'dark' as string,
-    /** Trophy card theme for light mode (from github-profile-trophy themes). */
-    trophyThemeLight: 'flat' as string,
-    /** Trophy card theme for dark mode. */
-    trophyThemeDark: 'gitdimmed' as string,
-  },
-
   // ─── Comments ─────────────────────────────────────────────────────────────
 
   comments: {
@@ -403,16 +456,112 @@ export const site = {
     disqusShortname: '' as string,
   },
 
+  // ─── Shared labels ────────────────────────────────────────────────────────
+
+  /**
+   * Link and section labels used on more than one surface (homepage, Research, Projects,
+   * About, article footers). Kept here so the same concept never gets two spellings.
+   */
+  labels: {
+    /** Label for a link to a paper (PDF/DOI/arXiv/landing page). */
+    paper: 'Paper',
+    /** Label for a link to source code. */
+    code: 'Code',
+    /** Label for a link to a project page. */
+    project: 'Project',
+    /** Label for a link to a GitHub repository or profile. */
+    github: 'GitHub',
+    /** Label for a link to a website. */
+    website: 'Website',
+    /** Heading above a list of related publications. */
+    references: 'References',
+    /** Suffix marking an external link, rendered after the label. */
+    external: '↗',
+  },
+
   // ─── Page copy ────────────────────────────────────────────────────────────
+  //
+  // User-visible page titles, descriptions, entry labels, and empty states live here so no
+  // page component embeds them. Pages read these values and render nothing else of their own.
 
   pages: {
     projects: {
-      /** Description shown below the "projects" heading on the projects page. */
-      description: 'A growing collection of your cool projects.',
+      /** Heading and document title of the Projects page. */
+      title: 'Projects',
+      /** Description shown below the Projects heading. */
+      description:
+        'Tools, pipelines, and open-source work — what each one is for, not just where it lives.',
+      /** Shown when no projects are published. */
+      emptyMessage: 'No projects yet.',
+      /** Heading above the related publications on a project page. */
+      storyPublicationsLabel: 'Related publications',
     },
-    teaching: {
-      /** Description shown below the "teaching" heading on the teaching page. */
-      description: 'Course materials, schedules, and resources for classes taught.',
+    publications: {
+      /** Heading and document title of the Publications page. */
+      title: 'Publications',
+      /** Description shown below the Publications heading. */
+      description: 'The full list, newest first — with abstracts, links, and copyable BibTeX.',
+      /** Label of the link back to the research narrative. */
+      researchLabel: 'Research',
+    },
+    writing: {
+      /** Description shown below the "writing" heading on the Writing page. */
+      description:
+        'Long-form essays, research notes, reading reflections, and occasional notes on life.',
+    },
+    notes: {
+      /** Heading and document title of the Notes page. */
+      title: 'Notes',
+      /** Description shown below the Notes heading. */
+      description: 'Shorter scraps — reading notes, source notes, and half-formed thoughts.',
+      /** Shown when the Notes collection has no published entries. */
+      emptyMessage: 'No notes yet.',
+      /** Label preceding `lastmod` in a note's header. */
+      updatedLabel: 'Updated',
+    },
+    research: {
+      /** Heading and document title of the Research page. */
+      title: 'Research',
+      /** One-line description under the heading. */
+      description: 'Publications, current work, and the CV.',
+      /**
+       * Research identity — one paragraph per entry, rendered as the page's opening narrative.
+       * This is the part readers should finish before they reach any paper title.
+       */
+      intro: [
+        'I work on computational biology: how living systems organise themselves across scales, and what it takes to read that organisation out of messy measurements. Most of my time goes into methods that other people can reuse, and into the unglamorous work of knowing when a result is real.',
+        'The same question keeps surfacing in different clothing — how much structure can be recovered from limited evidence — which is why the work below sits somewhere between statistics, software, and the biology that motivated it.',
+      ],
+      /** Heading above the research stories. */
+      storiesLabel: 'Selected research',
+      /** Heading above the selected publications. */
+      publicationsLabel: 'Selected publications',
+      /** Link label for the full publication list. */
+      allPublicationsLabel: 'All publications',
+      /** Link label for the CV page (the internal renderer at /cv/). */
+      cvLabel: 'CV',
+      /** Link label for the downloadable CV PDF, shown next to the CV page link when configured. */
+      cvPdfLabel: 'PDF',
+      /** One-line explanation next to the CV link. */
+      cvDescription: 'Education, positions, and a downloadable PDF.',
+    },
+    about: {
+      /** Document title and heading of the About page. */
+      title: 'About',
+      /** Heading above the academic and social links. */
+      linksLabel: 'Elsewhere',
+      /** One-line description under the heading. */
+      description: 'What I work on, how I work, and where else to find me.',
+    },
+    reading: {
+      /** Document title of the Reading page. */
+      title: 'Reading',
+      /** Description used as the Reading page meta description. */
+      description: 'Books I am reading, have read, or intend to read.',
+      /** Link label used wherever the reading shelf is referenced (e.g. the shared intro block). */
+      linkLabel: 'Reading shelf',
+      /** Shown when no books are listed. */
+      emptyMessage: 'No books yet.',
     },
   },
 
@@ -428,15 +577,18 @@ export const site = {
     /**
      * Primary accent color used for links, active nav items, badges, and highlights.
      * Accepts any CSS color string (hex, hsl, rgb, etc.).
-     * Set to 'auto' to use the built-in defaults (purple in light mode, cyan in dark mode).
+     * Set to 'auto' to use the built-in accent (teal — see `src/styles/_colors.css`).
+     *
+     * Only these roles may use the accent: links, active navigation, small category
+     * indicators, selected states, and subtle hover. Never large background areas.
      *
      * Example presets:
-     *   Purple (default): { light: '#b509ac', dark: '#2698ba' }
+     *   Teal (default):   { light: '#0f766e', dark: '#5eead4' }
      *   Blue:             { light: '#0076df', dark: '#68c0d9' }
      *   Red:              { light: '#ff3636', dark: '#f29105' }
      *   Green:            { light: '#009f06', dark: '#b7d12a' }
      *   Orange:           { light: '#f29105', dark: '#efcc00' }
-     *   Custom hover:     { light: '#0076df', dark: '#68c0d9', hoverLight: '#0a53be', hoverDark: '#9fd8ea' }
+     *   Custom hover:     { light: '#0f766e', dark: '#5eead4', hoverLight: '#0b5a54', hoverDark: '#8cf3e2' }
      */
     color: {
       light: 'auto' as string,
@@ -448,3 +600,12 @@ export const site = {
 } as const;
 
 export type SiteConfig = typeof site;
+
+/** Publication studio features and localized reader interface. */
+export { labels as pressLabels } from '../press/labels';
+export const publishing = {
+  bilingual: true,
+  academicNotes: true,
+  series: true,
+  search: true,
+} as const;

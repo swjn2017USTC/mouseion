@@ -1,0 +1,94 @@
+---
+import Pagination from '@components/Pagination.astro';
+import PostCard from '@components/writing/PostCard.astro';
+import { site } from '@config/site';
+import Page from '@layouts/Page.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const allPosts = await getCollection('posts');
+  const perPage = site.writing.postsPerPage;
+  const postTags = allPosts.flatMap((p) => p.data.tags);
+  const allTags = [...new Set([...postTags, ...site.writing.displayTags])];
+
+  return allTags.map((tag) => {
+    const tagPosts = allPosts
+      .filter((p) => !p.data.hidden && !p.data.draft && p.data.tags.includes(tag))
+      .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+    const totalPages = Math.max(1, Math.ceil(tagPosts.length / perPage));
+    return {
+      params: { tag },
+      props: {
+        posts: tagPosts.slice(0, perPage),
+        currentPage: 1,
+        totalPages,
+      },
+    };
+  });
+}
+
+const { tag } = Astro.params;
+const { posts, currentPage, totalPages } = Astro.props;
+const base = site.base;
+---
+
+<Page title={`${site.writing.name} — ${tag}`} description={`${site.writing.name} tagged “${tag}”`}>
+  <div class="archive">
+    <header class="archive-header">
+      <h1 class="archive-title">#{tag}</h1>
+      <p class="archive-links">
+        <a href={`${base}/writing/`}>← {site.writing.name}</a>
+        <span aria-hidden="true">·</span>
+        <a href={`${base}/writing/tags/`}>{site.writing.labels.tags}</a>
+      </p>
+    </header>
+
+    {
+      posts.length === 0 ? (
+        <p class="archive-empty">{site.writing.emptyMessage}</p>
+      ) : (
+        <ul class="post-list">
+          {posts.map((post) => (
+            <PostCard post={post} />
+          ))}
+        </ul>
+      )
+    }
+
+    <Pagination
+      currentPage={currentPage}
+      totalPages={totalPages}
+      prevUrl={undefined}
+      nextUrl={totalPages > 1 ? `${base}/writing/tag/${tag}/page/2/` : undefined}
+      basePath={`${base}/writing/tag/${tag}/`}
+    />
+  </div>
+</Page>
+
+<style>
+  .archive-header {
+    margin-bottom: var(--space-lg);
+  }
+
+  .archive-title {
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    font-weight: var(--weight-bold);
+    margin: 0;
+  }
+
+  .archive-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin: var(--space-2xs) 0 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    color: var(--global-text-color-light);
+  }
+
+  .archive-empty {
+    font-family: var(--font-sans);
+    color: var(--global-text-color-light);
+  }
+</style>

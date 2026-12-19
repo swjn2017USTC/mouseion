@@ -1,6 +1,8 @@
 import { glob } from 'astro/loaders';
 import { defineCollection, z } from 'astro:content';
 
+import { WRITING_CATEGORIES, WRITING_LAYOUTS } from './config/writing';
+
 // ─── Posts ─────────────────────────────────────────────────────────────────
 
 const posts = defineCollection({
@@ -9,8 +11,21 @@ const posts = defineCollection({
     title: z.string(),
     date: z.coerce.date(),
     description: z.string().optional(),
+    /** Optional deck / subtitle shown under the title in listings and the article header. */
+    deck: z.string().optional(),
+    /** BCP-47 language tag for this post (e.g. 'zh-CN'); defaults to `site.lang` when absent. */
+    lang: z.string().optional(),
+    /** Primary category — exactly one per post. A shelf, not an index: tags stay multi-valued. */
+    category: z.enum(WRITING_CATEGORIES),
+    /** Article layout: 'essay' (long-form) or 'distill' (technical/scientific). */
+    layout: z.enum(WRITING_LAYOUTS).optional().default('essay'),
     tags: z.array(z.string()).optional().default([]),
-    categories: z.array(z.string()).optional().default([]),
+    /** Featured post — eligible for the homepage highlight slot. */
+    featured: z.boolean().optional().default(false),
+    /** Enable comments (Giscus) on this post. */
+    comments: z.boolean().optional().default(false),
+    /** Optional series membership, e.g. `series: { name: 'Reading the Zizhi Tongjian', order: 1 }`. */
+    series: z.object({ name: z.string(), order: z.number() }).optional(),
     /** Enable KaTeX math rendering. */
     math: z.boolean().optional().default(false),
     /** Show table of contents sidebar. */
@@ -31,9 +46,7 @@ const posts = defineCollection({
     redirect: z.string().url().optional(),
     /** Hero/thumbnail image path. */
     image: z.string().optional(),
-    /** Distill layout — renders as a Distill article. */
-    distill: z.boolean().optional().default(false),
-    /** Authors for Distill-style posts. */
+    /** Distill authors — only used when `layout: distill`. */
     distillAuthors: z
       .array(
         z.object({
@@ -106,51 +119,26 @@ const projects = defineCollection({
   }),
 });
 
-// ─── People ────────────────────────────────────────────────────────────────
+// ─── Notes ─────────────────────────────────────────────────────────────────
 
-const people = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/people' }),
-  schema: z.object({
-    name: z.string(),
-    role: z.string(),
-    /** Photo path in public/assets/img/. */
-    photo: z.string().optional(),
-    /** Brief description shown on profile card. */
-    description: z.string().optional(),
-    /** Personal website. */
-    website: z.string().url().optional(),
-    /** GitHub username. */
-    github: z.string().optional(),
-    /** Google Scholar user ID. */
-    scholar: z.string().optional(),
-    /** ORCID ID. */
-    orcid: z.string().optional(),
-    /** Sort order. */
-    importance: z.number().optional().default(999),
-    /** 'current' | 'alumni' */
-    group: z.enum(['current', 'alumni']).optional().default('current'),
-  }),
-});
-
-// ─── Teaching ──────────────────────────────────────────────────────────────
-
-const teaching = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/teaching' }),
+/**
+ * Notes — lighter and shorter than Writing: reading scraps, small source notes,
+ * quick method records. Same frontmatter discipline, less ceremony.
+ */
+const notes = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/notes' }),
   schema: z.object({
     title: z.string(),
-    /** Short code like 'PHY 101'. */
-    code: z.string().optional(),
-    description: z.string().optional(),
-    /** Term, e.g. 'Spring 2024'. */
-    term: z.string().optional(),
-    /** Institution. */
-    institution: z.string().optional(),
-    /** Course URL or syllabus. */
-    url: z.string().url().optional(),
-    /** Sort order. */
-    importance: z.number().optional().default(999),
-    /** 'current' | 'past' */
-    category: z.enum(['current', 'past']).optional().default('current'),
+    date: z.coerce.date(),
+    /** Optional one-line summary shown in the Notes listing. */
+    deck: z.string().optional(),
+    /** BCP-47 language tag for this note (e.g. 'zh-CN'); defaults to `site.lang` when absent. */
+    lang: z.string().optional(),
+    tags: z.array(z.string()).optional().default([]),
+    /** Draft note — hidden from listings until published. */
+    draft: z.boolean().optional().default(false),
+    /** Last modified date — shown in the note header. */
+    lastmod: z.coerce.date().optional(),
   }),
 });
 
@@ -203,4 +191,4 @@ const books = defineCollection({
   }),
 });
 
-export const collections = { posts, projects, people, teaching, announcements, books };
+export const collections = { posts, projects, notes, announcements, books };

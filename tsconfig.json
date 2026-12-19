@@ -1,5 +1,13 @@
 {
   "extends": "astro/tsconfigs/strict",
+  "exclude": [
+    "node_modules",
+    "dist",
+    "studio/out",
+    "press-public/vendor",
+    ".wrangler",
+    "public/assets/js"
+  ],
   "compilerOptions": {
     "types": ["unplugin-icons/types/astro"],
     "paths": {

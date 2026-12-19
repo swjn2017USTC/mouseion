@@ -4,7 +4,7 @@ date: 2025-06-02
 hidden: true
 description: Hidden posts are excluded from listings and RSS but are accessible via direct URL.
 tags: [meta]
-categories: [tutorial]
+category: research
 toc: false
 ---
 
