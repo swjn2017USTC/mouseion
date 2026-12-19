@@ -1,5 +1,5 @@
 {
-  "revision": "demo-v1",
+  "revision": "88e79a61-0eec-443a-b912-48880b8425da",
   "items": [
     {
       "id": "index",
@@ -38,22 +38,6 @@
       "subtitle": "Computational biologist, open-source developer and essayist.",
       "body": "## About me\n\nI work between two desks. One holds a laptop and microscope images, the other old maps and unfinished books. This journal brings the two together.\n\n## Now\n\nI am tracing the ways a buried canal can still shape everyday life in a city.",
       "demo": true
-    },
-    {
-      "id": "canal-city",
-      "kind": "writing",
-      "lang": "zh",
-      "title": "运河如何改变一座城",
-      "subtitle": "沿着街巷的弯曲处，寻找一条消失的河。",
-      "body": "## 桥边的旧街\n\n我第一次在旧地图上找到那座桥时，才明白街口的两排房子为什么斜着相对。它们顺着旧河岸排列，门前那条窄路，原来是纤道。[^tow]\n\n把两张地图叠在一起，沿街的屋檐几乎没有挪动。变化最大的是桥下那片水面，如今那里停满了自行车。\n\n## 沿河而生的市场\n\n市场原来沿河分成三段。最靠近石桥的摊位卖蔬菜，转过弯就是米行，木材则堆在更远的浅滩。要解释这个次序，得知道船靠岸以后，货要往哪里去。\n\n> 一座城市的路，有时是从水面开始的。\n\n| 地点 | 昔日用途 | 今日所见 |\n| --- | --- | --- |\n| 石桥 | 过河 | 街口 |\n| 纤道 | 牵引船只 | 沿街便道 |\n| 浅滩 | 堆放木材 | 小广场 |\n\n## 河道消失之后\n\n离开时，我又从那条纤道经过。[^tow] 一个推着车的老人没有沿新铺的大路走，拐进了两排房子之间。他走的那条近路，在最早的地图上就有。\n\n这篇示例中的街巷和观察记录均为虚构。\n\n[^tow]: 纤道是沿河岸铺设的小路，过去供纤夫在岸上牵引船只通行。",
-      "demo": true,
-      "featured": true,
-      "pinned": true,
-      "order": 1,
-      "date": "2026-03-18",
-      "category": "历史",
-      "tags": "城市史,地图",
-      "series": "水与城"
     },
     {
       "id": "canal-city",
@@ -254,6 +238,22 @@
       "body": "## Reading notes\n\nDraw the mountains, currents, winds and shipping routes on one sheet to see the rhythm of travel.",
       "demo": true,
       "author": "Fernand Braudel"
+    },
+    {
+      "id": "canal-city",
+      "kind": "writing",
+      "lang": "zh",
+      "title": "运河如何改变一座城",
+      "subtitle": "沿着街巷的弯曲处，寻找一条消失的河。",
+      "body": "## 桥边的旧街\n\n我第一次在旧地图上找到那座桥时，才明白街口的两排房子为什么斜着相对。它们顺着旧河岸排列，门前那条窄路，原来是纤道。[^tow]\n\n把两张地图叠在一起，沿街的屋檐几乎没有挪动。变化最大的是桥下那片水面，如今那里停满了自行车。\n\n## 沿河而生的市场\n\n市场原来沿河分成三段。最靠近石桥的摊位卖蔬菜，转过弯就是米行，木材则堆在更远的浅滩。要解释这个次序，得知道船靠岸以后，货要往哪里去。\n\n> 一座城市的路，有时是从水面开始的。\n\n| 地点 | 昔日用途 | 今日所见 |\n| --- | --- | --- |\n| 石桥 | 过河 | 街口 |\n| 纤道 | 牵引船只 | 沿街便道 |\n| 浅滩 | 堆放木材 | 小广场 |\n\n## 河道消失之后\n\n离开时，我又从那条纤道经过。[^tow] 一个推着车的老人没有沿新铺的大路走，拐进了两排房子之间。他走的那条近路，在最早的地图上就有。\n\n这篇示例中的街巷和观察记录均为虚构。\n\n[^tow]: 纤道是沿河岸铺设的小路，过去供纤夫在岸上牵引船只通行。",
+      "demo": true,
+      "featured": true,
+      "pinned": true,
+      "order": 1,
+      "date": "2026-03-18",
+      "category": "历史",
+      "tags": "城市史,地图",
+      "series": "水与城"
     }
   ]
 }
