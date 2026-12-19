@@ -373,3 +373,30 @@ textarea {
     padding: 10px !important;
   }
 }
+.review {
+  width: min(440px, 88vw);
+  padding: 28px;
+  border: 1px solid #cdd5cf;
+  border-radius: 10px;
+  background: #fffef9;
+  color: #222d2b;
+  overflow-wrap: anywhere;
+  box-shadow: 0 20px 70px #162d2530;
+}
+.review::backdrop {
+  background: #142d2966;
+}
+.review small {
+  color: #0f655c;
+}
+.review h2 {
+  margin: 14px 0;
+  font: bold 25px var(--serif);
+}
+.review p {
+  line-height: 1.75;
+}
+.review .actions {
+  justify-content: end;
+  margin-top: 24px;
+}

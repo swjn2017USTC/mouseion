@@ -305,7 +305,10 @@ function Studio() {
     current.current = null;
     scrollTo(0, 0);
   }
-  async function queue(action) {
+  const reviewDialog = useRef();
+  const [review, setReview] = useState(null);
+  async function queue(action, confirmed = false) {
+    if (busy) return;
     const due = action === 'publish' && when ? new Date(when).getTime() : Date.now();
     if (action === 'publish' && when && due <= Date.now()) throw Error('请设置未来的发布时间');
     const title =
@@ -320,7 +323,11 @@ function Studio() {
             '提交到' +
             (data.local ? '本地模拟环境' : '公开仓库') +
             '？';
-    if (!confirm(title)) return;
+    if (!confirmed) {
+      setReview({ action, title });
+      reviewDialog.current.showModal();
+      return;
+    }
     working(true);
     try {
       if (action !== 'clear') await save(true);
@@ -447,6 +454,47 @@ function Studio() {
   const tabs = ['内容', '发布记录', '媒体库', '模板库', '示例管理'];
   return (
     <main className="studio">
+      <dialog
+        className="review"
+        aria-labelledby="review-action"
+        ref={reviewDialog}
+        onCancel={(e) => {
+          if (busy) e.preventDefault();
+        }}
+        onClose={() => setReview(null)}
+      >
+        {review && (
+          <>
+            <small>
+              {data.local ? '本地演练' : 'swjn2017USTC/mouseion · main'}
+              {doc &&
+                ' · ' +
+                  (doc.lang === 'zh' ? '中文' : 'English') +
+                  (doc.demo ? ' · 示例' : ' · 正式内容')}
+            </small>
+            <h2 id="review-action">{doc?.title || '示例管理'}</h2>
+            <p>{review.title}</p>
+            <div className="actions">
+              <button disabled={busy} onClick={() => reviewDialog.current.close()}>
+                取消
+              </button>
+              <button
+                disabled={busy}
+                className={review.action === 'publish' ? 'primary' : 'danger'}
+                onClick={run(async () => {
+                  try {
+                    await queue(review.action, true);
+                  } finally {
+                    reviewDialog.current.close();
+                  }
+                })}
+              >
+                {busy ? '正在提交…' : '确认' + modes[review.action]}
+              </button>
+            </div>
+          </>
+        )}
+      </dialog>
       <div className="bar">
         <div>
           <img width="26" src="/mark.svg" />

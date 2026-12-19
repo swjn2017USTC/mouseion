@@ -102,6 +102,16 @@ try {
   await button('保存草稿');
   await page.getByText(/已保存 · v1/).waitFor();
   assert.equal((await state()).drafts[0].data.body.trim(), 'abc春风');
+  await button('立即发布');
+  await button('取消');
+  assert.deepEqual((await state()).catalog.items, [entry]);
+  await button('立即发布');
+  await button('确认发布');
+  await page.getByRole('heading', { name: '编辑工作台' }).waitFor();
+  const recent = (await state()).tasks[0];
+  const released = await wait(recent.id);
+  assert.equal(released.items.at(-1).body.trim(), 'abc春风');
+  console.log('PASS: cancel, confirm and publish from editor');
   console.log('PASS: visual input, immediate Markdown switch, saved content');
 } finally {
   await browser.close();
