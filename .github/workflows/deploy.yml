@@ -20,6 +20,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
+          package-manager-cache: false
       - run: corepack enable
       - run: yarn install --immutable
       - run: yarn test:types && yarn lint:ci && yarn test

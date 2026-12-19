@@ -91,6 +91,7 @@ async function handle(req, env, ctx) {
   if (post && (req.headers.get('origin') !== u.origin || req.headers.get('X-Studio') !== '1'))
     return deny('需要同源请求', 403);
   if (!signed) {
+    if (!post && ['/mark.svg', '/style.css', '/_colors.css', '/reader.css'].includes(path)) return env.ASSETS.fetch(req);
     if (path === '/') return env.ASSETS.fetch(new URL('/signin', u));
     return deny('请使用站主账号登录', 401);
   }

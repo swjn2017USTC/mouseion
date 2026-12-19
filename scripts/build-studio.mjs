@@ -34,5 +34,5 @@ writeFileSync(
   out + '/signin.html',
   frame(
     '<main class="login"><img src="/mark.svg" width="48" alt=""><h1>Mouseion</h1><p>个人学刊 · 站主编辑室</p><a class="primary" href="/login">使用 GitHub 登录　→</a></main>',
-  ),
+  ).replaceAll(/<link rel="stylesheet" href="\/(?:vendor|math)\/[^"]+">/g, ''),
 );
