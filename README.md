@@ -1,6 +1,6 @@
 # Mouseion · 个人学刊
 
-[双语网站](https://swjn2017ustc.github.io/mouseion/) · [中文操作手册](docs/MOUSEION.md) · [部署记录](https://github.com/swjn2017USTC/mouseion/actions/workflows/deploy.yml)
+[双语网站](https://swjn2017ustc.github.io/mouseion/) · [在线编辑室](https://mouseion-studio.as-folio.workers.dev/) · [中文操作手册](docs/MOUSEION.md) · [部署记录](https://github.com/swjn2017USTC/mouseion/actions/workflows/deploy.yml)
 
 基于 as-folio 的 Astro 个人主页与独立学刊。中文默认、英文可选。首次发布使用带演示标记的虚构身份和可替换样稿。公开内容由 GitHub Pages 托管，草稿与编辑室使用 Cloudflare Workers、D1 和 KV。
 

@@ -25,6 +25,6 @@
 - `yarn studio:dev` 启动本机演练环境，只绑定 127.0.0.1。练习发布写入本地 D1，不访问生产数据库。请勿将本地端口映射到公网。开发模式无需登录。正式 Worker 不设置 `DEV_LOCAL`。
 - 正式配置使用被 Git 忽略的 `.wrangler-live.json`。由 `wrangler.jsonc` 复制后替换 D1 和 KV 标识，检查 `OWNER`、`SITE`、`REPO`。先执行 `yarn wrangler d1 execute mouseion-studio --config .wrangler-live.json --remote --file studio/schema.sql` 初始化表，再运行 `yarn studio:deploy`。更新后台代码需要另行部署 Worker。
 - 私有 GitHub App 只安装到 mouseion，内容读写用于发布，Actions 读写用于核对及重试。登录回调为编辑室地址下的 `/callback`。通过 Workers Secrets 管理 `APP_ID`、`APP_KEY`、`CLIENT_ID`、`CLIENT_SECRET`。注册脚本 `node scripts/register-app.mjs https://mouseion-studio.as-folio.workers.dev` 只供首次注册使用。禁止把密钥放入仓库或截图。
-- 检查 `yarn test:types`、`yarn lint:ci`、`yarn test`、`yarn build`、`yarn test:e2e`。Pages 使用 GitHub Actions。部署前核对 `/mouseion/` 子路径和产物中的 `revision.json`。发布异常时先查 Actions 的失败步骤，再重试。若主分支已变更，刷新工作台后重新核对。
+- 检查 `yarn test:types`、`yarn lint:ci`、`yarn test`、`yarn build`、`yarn test:e2e`、`yarn test:studio`。最后一项用临时数据库和 8789 端口演练发布与编辑器切换，需要预先安装 Chromium（`yarn playwright install chromium`）。Pages 使用 GitHub Actions。部署前核对 `/mouseion/` 子路径和产物中的 `revision.json`。发布异常时先查 Actions 的失败步骤，再重试。若主分支已变更，刷新工作台后重新核对。
 - 「示例管理」支持导出公开目录和上一次发布前的目录。目录不含私稿和媒体字节。完整备份须另存 D1 导出、KV 原始对象与 Git 仓库，妥善保护这些文件。回退公开站时从上次正常提交恢复 `src/press/catalog.json` 及 `press-public/media`，检查后新建回退提交，避免覆盖其他工作。私稿可在「历史版本」恢复。
 - 在 Cloudflare 面板监测 Workers、D1 和 KV 使用量，尤其关注多图和定时任务。若保存或发布失败，先下载稿件，保留原图并检查配额。没有配置自动付费升级。

@@ -51,7 +51,23 @@ function Visual({ value, onChange, editor }) {
   useEffect(() => {
     let active = true,
       ready = false;
-    const instance = new window.Vditor(node.current, {
+    const host = node.current;
+    // Vditor debounces its callback. Flush native edits before a mode switch
+    // or save, without normalizing an untouched Markdown document.
+    let last;
+    const sync = () => {
+      if (!active || !ready) return;
+      const text = instance.getValue();
+      if (text !== last) {
+        last = text;
+        onChange(text);
+      }
+    };
+    const capture = (e) => {
+      if (!e.isComposing) queueMicrotask(sync);
+    };
+    const events = ['input', 'compositionend', 'focusout', 'click'];
+    const instance = new window.Vditor(host, {
       value,
       lang: 'zh_CN',
       mode: 'wysiwyg',
@@ -86,16 +102,17 @@ function Visual({ value, onChange, editor }) {
       },
       after() {
         if (!active) return;
+        last = instance.getValue();
         ready = true;
         editor.current = instance;
+        for (const event of events) host.addEventListener(event, capture, true);
       },
-      input(text) {
-        if (active && ready) onChange(text);
-      },
+      input: sync,
     });
     return () => {
       active = false;
       editor.current = null;
+      for (const event of events) host.removeEventListener(event, capture, true);
       if (ready) instance.destroy();
     };
   }, []);

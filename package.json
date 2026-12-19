@@ -64,6 +64,7 @@
     "validate": "yarn test:all",
     "prepare": "husky",
     "citations:update": "node --strip-types scripts/update-citations.ts",
+    "test:studio": "bash scripts/verify-studio.sh",
     "studio:build": "node scripts/build-studio.mjs",
     "studio:dev": "yarn studio:build && wrangler d1 execute mouseion-studio --local --file studio/schema.sql && wrangler dev --local --ip 127.0.0.1 --var DEV_LOCAL:yes --port 8787",
     "studio:deploy": "yarn studio:build && wrangler deploy --config .wrangler-live.json"
